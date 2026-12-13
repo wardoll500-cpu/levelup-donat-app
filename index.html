@@ -7,83 +7,154 @@
 <style>
   :root { --bg:#120f1d; --card:#1d1930; --line:#2f2a48; --text:#f1eefb; --dim:#948fb0; --lime:#c6f24e; --violet:#7c5cff; }
   * { box-sizing:border-box; margin:0; }
-  body { font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px 14px 110px; max-width:480px; margin:auto; }
-  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  body { font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px 14px 96px; max-width:480px; margin:auto; }
+  body.buying { padding-bottom:110px; }
   h1 { font-size:22px; letter-spacing:-.5px; }
   h1 b { color:var(--lime); }
-  .badge { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:4px 10px; color:var(--dim); }
+  h2 { font-size:17px; margin:20px 0 10px; }
   button, input { font:inherit; color:inherit; }
   button { cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:14px; }
   :focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
-  .games { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
-  .games button { flex:0 0 auto; padding:10px 14px; white-space:nowrap; }
-  .games .on { background:var(--violet); border-color:var(--violet); }
-  .switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); border-radius:16px; padding:4px; margin:12px 0; }
+  .dim { color:var(--dim); font-size:13px; }
+  .card { display:block; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 16px; margin-top:12px; }
+  .rank { background:linear-gradient(135deg,#2c2154,var(--card)); border-color:var(--violet); }
+  .rank strong { font-size:24px; display:block; }
+  .bar { height:8px; border-radius:9px; background:#0c0a15; margin:10px 0 6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--lime); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { padding:0; overflow:hidden; text-align:left; }
+  .tile .art { display:grid; place-items:center; height:92px; font-size:44px; }
+  .tile b, .tile span { display:block; padding:0 12px; }
+  .tile b { padding-top:10px; }
+  .tile span { color:var(--lime); font-size:12px; padding-bottom:12px; }
+  .top { display:flex; align-items:center; gap:12px; }
+  .top button { width:40px; height:40px; }
+  .fields { display:grid; grid-template-columns:1fr; gap:8px; margin-top:6px; }
+  .fields.two { grid-template-columns:2fr 1fr; }
+  input[type=text] { width:100%; margin-top:4px; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+  label { display:block; font-size:12px; color:var(--dim); }
+  .switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); border-radius:16px; padding:4px; margin:14px 0 10px; }
   .switch button { border:0; background:none; padding:9px; color:var(--dim); }
   .switch .on { background:var(--lime); color:#161b05; font-weight:700; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .pack { padding:16px 12px; text-align:left; }
-  .pack strong { display:block; font-size:26px; letter-spacing:-1px; }
-  .pack span { color:var(--dim); font-size:12px; }
-  .pack em { display:block; font-style:normal; margin-top:8px; color:var(--lime); font-weight:600; }
+  .pack { display:flex; justify-content:space-between; align-items:center; width:100%; padding:14px 16px; margin-bottom:8px; }
+  .pack strong { font-size:19px; }
+  .pack em { font-style:normal; color:var(--lime); font-weight:700; }
   .pack.on { border-color:var(--lime); box-shadow:0 0 0 1px var(--lime) inset; }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
   .budget { font-size:30px; font-weight:800; }
   input[type=range] { width:100%; accent-color:var(--lime); margin:12px 0; }
-  .combo { color:var(--dim); white-space:pre-line; }
-  .combo b { color:var(--text); font-size:18px; }
-  label { display:block; margin-top:14px; font-size:13px; color:var(--dim); }
-  input[type=text] { width:100%; margin-top:6px; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); }
-  .gift { display:flex; gap:10px; align-items:center; font-size:15px; color:var(--text); }
+  .combo { white-space:pre-line; }
+  .gift { display:flex; gap:10px; align-items:center; font-size:15px; color:var(--text); margin-top:14px; }
   .gift input { width:20px; height:20px; accent-color:var(--lime); }
-  footer { position:fixed; left:0; right:0; bottom:0; padding:12px 14px 16px; background:linear-gradient(transparent,var(--bg) 30%); }
-  #hint { max-width:452px; margin:0 auto 6px; font-size:13px; text-align:center; color:#ffb4a8; min-height:18px; }
-  #buy { display:block; width:100%; max-width:452px; margin:auto; padding:15px; border:0; background:var(--lime); color:#161b05; font-weight:800; }
+  .row { display:flex; justify-content:space-between; gap:10px; }
+  .fixed { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:auto; padding:10px 14px 14px; background:linear-gradient(transparent,var(--bg) 25%); }
+  #hint { font-size:13px; text-align:center; color:#ffb4a8; min-height:18px; margin-bottom:4px; }
+  #buy { display:block; width:100%; padding:15px; border:0; background:var(--lime); color:#161b05; font-weight:800; }
   #buy:disabled { background:var(--line); color:var(--dim); cursor:default; }
+  nav { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  nav button { padding:9px; font-size:12px; color:var(--dim); }
+  nav button.on { color:var(--lime); border-color:var(--lime); }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<header>
+
+<main id="view-home">
   <h1>LevelUp <b>Donat</b></h1>
-  <span class="badge">кэшбэк до 3%</span>
-</header>
-<nav class="games" id="games"></nav>
-<div class="switch">
-  <button id="tab-packs" class="on">Пакеты</button>
-  <button id="tab-budget">Мне на сумму</button>
-</div>
-<div class="grid" id="packs"></div>
-<div class="panel" id="budget" hidden>
-  <div class="budget" id="sum"></div>
-  <input type="range" id="range" min="10000" max="1000000" step="1000" value="100000" aria-label="Бюджет в сумах">
-  <div class="combo" id="combo"></div>
-</div>
-<label><span id="idLabel"></span>
-  <input type="text" id="target" autocomplete="off">
-</label>
-<label class="gift"><input type="checkbox" id="gift"> 🎁 Это подарок другу</label>
-<label id="noteBox" hidden>Поздравление для открытки
-  <input type="text" id="note" maxlength="200">
-</label>
-<footer>
+  <p class="dim" id="hello"></p>
+  <div class="card rank" id="rank"></div>
+  <div class="card" id="rating" hidden></div>
+  <h2>Игры и сервисы</h2>
+  <div class="grid" id="games"></div>
+  <p class="card dim">Без кошелька и предоплаты: платите только за свой заказ.</p>
+</main>
+
+<main id="view-game" hidden>
+  <div class="top"><button id="back" aria-label="Назад">‹</button><h1 id="title"></h1></div>
+  <div class="card">
+    <div class="fields" id="fields">
+      <label><span id="idLabel"></span><input type="text" id="target" autocomplete="off"></label>
+      <label id="zoneBox">Zone ID<input type="text" id="zone" inputmode="numeric" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="switch">
+    <button id="tab-packs">Пакеты</button>
+    <button id="tab-budget">Мне на сумму</button>
+  </div>
+  <div id="packs"></div>
+  <div class="card" id="budget">
+    <div class="budget" id="sum"></div>
+    <input type="range" id="range" min="10000" max="1000000" step="1000" value="100000" aria-label="Бюджет в сумах">
+    <div class="combo" id="combo"></div>
+  </div>
+  <label class="gift"><input type="checkbox" id="gift"> 🎁 Это подарок другу</label>
+  <label id="noteBox" hidden>Поздравление для открытки<input type="text" id="note" maxlength="200"></label>
+</main>
+
+<main id="view-orders" hidden>
+  <h1>Мои <b>заказы</b></h1>
+  <div id="orders"></div>
+</main>
+
+<main id="view-profile" hidden>
+  <h1>Мой <b>профиль</b></h1>
+  <div class="card rank" id="me"></div>
+  <div class="card" id="levels"></div>
+  <div class="card" id="invite"></div>
+  <div class="card"><b>Как мы работаем</b><p class="dim">Оплата переводом, затем скриншот чека. Мы проверяем поступление и выдаём донат. Пароль от игры не нужен и мы его никогда не спрашиваем.</p></div>
+</main>
+
+<div class="fixed" id="buybar" hidden>
   <div id="hint" role="status"></div>
-  <button id="buy" disabled>Выберите пакет</button>
-</footer>
+  <button id="buy" disabled></button>
+</div>
+<div class="fixed" id="navbar">
+  <nav>
+    <button data-view="home">🏠<br>Главная</button>
+    <button data-view="orders">🧾<br>Заказы</button>
+    <button data-view="profile">👤<br>Профиль</button>
+  </nav>
+</div>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="catalog.js"></script>
 <script src="core.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
+  const inTelegram = !!tg && tg.platform !== 'unknown';
   if (tg) { tg.ready(); tg.expand(); }
-  let game = CATALOG.games[0], mode = 'packs', picked = null;
+
+  // Профиль присылает бот в адресе страницы после # (на сервер это не уходит).
+  let me = { points: 0, spent: 0, orders: [], rating: [0, 0], ref: '' };
+  try {
+    const raw = new URLSearchParams(location.hash.slice(1)).get('s');
+    if (raw) me = Object.assign(me, JSON.parse(raw));
+  } catch (e) { /* без профиля показываем нули */ }
+
+  const COLORS = { pubg: '#6b5a1e', ff: '#7a2b1d', mlbb: '#1f3f7a', stars: '#4b2f8f' };
+  const STATUS = { new: '🧾 ждёт оплату', check: '⏳ проверяем', done: '✅ выдан', rejected: '❌ отклонён', cancelled: 'отменён' };
+  let game = CATALOG.games[0], mode = 'packs', picked = null, view = 'home';
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
+  }
+  const icon = g => g.title.split(' ')[0];
+  const name = g => g.title.slice(icon(g).length + 1);
+  const level = () => [...CATALOG.levels].reverse().find(l => me.spent >= l.from);
+
+  function rankCard(box) {
+    const l = level(), next = CATALOG.levels.find(x => x.from > me.spent);
+    const bar = el('div', 'bar'), fill = el('i');
+    fill.style.width = (next ? Math.round((me.spent - l.from) / (next.from - l.from) * 100) : 100) + '%';
+    bar.append(fill);
+    box.replaceChildren(
+      el('div', 'dim', 'Ваш уровень'), el('strong', '', `🏆 ${l.name}`),
+      el('div', '', `💎 ${me.points} баллов · кэшбэк ${Math.round(l.cashback * 100)}%`), bar,
+      el('div', 'dim', next ? `До уровня «${next.name}»: ${Shop.money(next.from - me.spent)}` : 'Максимальный уровень')
+    );
   }
 
   // выбранное: [[номер пакета, количество]]
@@ -93,54 +164,108 @@
   }
   const total = list => list.reduce((s, [i, n]) => s + game.packs[i][1] * n, 0);
 
-  function render() {
-    $('games').replaceChildren(...CATALOG.games.map(g => {
-      const b = el('button', g === game ? 'on' : '', g.title);
-      b.onclick = () => { game = g; picked = null; $('target').value = ''; $('hint').textContent = ''; render(); };
-      return b;
-    }));
+  function renderBuy() {
+    const list = items(), sum = total(list);
     $('tab-packs').className = mode === 'packs' ? 'on' : '';
     $('tab-budget').className = mode === 'budget' ? 'on' : '';
     $('packs').hidden = mode !== 'packs';
     $('budget').hidden = mode !== 'budget';
     $('packs').replaceChildren(...game.packs.map(([units, price], i) => {
       const b = el('button', 'pack' + (i === picked ? ' on' : ''));
-      b.append(el('strong', '', units), el('span', '', game.unit), el('em', '', Shop.money(price)));
-      b.onclick = () => { picked = i; render(); };
+      b.append(el('strong', '', `${units} ${game.unit}`), el('em', '', Shop.money(price)));
+      b.onclick = () => { picked = i; renderBuy(); };
       return b;
     }));
-    $('idLabel').textContent = game.idLabel;
-    const list = items(), sum = total(list);
     if (mode === 'budget') {
       $('sum').textContent = Shop.money(+$('range').value);
       const units = list.reduce((s, [i, n]) => s + game.packs[i][0] * n, 0);
       $('combo').replaceChildren(
         el('b', '', units ? `${units} ${game.unit} за ${Shop.money(sum)}` : 'На эту сумму пакета нет'),
-        el('div', '', list.map(([i, n]) => `${n} × ${game.packs[i][0]} ${game.unit}`).join('\n'))
+        el('div', 'dim', list.map(([i, n]) => `${n} × ${game.packs[i][0]} ${game.unit}`).join('\n'))
       );
     }
     $('buy').disabled = !list.length;
     $('buy').textContent = list.length ? `Оформить за ${Shop.money(sum)}` : 'Выберите пакет';
   }
 
-  $('tab-packs').onclick = () => { mode = 'packs'; render(); };
-  $('tab-budget').onclick = () => { mode = 'budget'; render(); };
-  $('range').oninput = render;
+  function openGame(g) {
+    game = g; picked = null; mode = 'packs';
+    $('target').value = ''; $('zone').value = ''; $('hint').textContent = '';
+    $('title').textContent = g.title;
+    $('idLabel').textContent = g.idType === 'idzone' ? 'User ID' : g.idLabel;
+    $('zoneBox').hidden = g.idType !== 'idzone';
+    $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
+    renderBuy();
+    show('game');
+  }
+
+  function show(next) {
+    view = next;
+    for (const v of ['home', 'game', 'orders', 'profile']) $('view-' + v).hidden = v !== next;
+    $('buybar').hidden = next !== 'game';
+    $('navbar').hidden = next === 'game';
+    document.body.className = next === 'game' ? 'buying' : '';
+    document.querySelectorAll('nav button').forEach(b => b.className = b.dataset.view === next ? 'on' : '');
+    if (tg && tg.BackButton) next === 'home' ? tg.BackButton.hide() : tg.BackButton.show();
+    scrollTo(0, 0);
+  }
+
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  $('hello').textContent = user ? `Привет, ${user.first_name}! Что пополним?` : 'Что пополним?';
+  rankCard($('rank'));
+  rankCard($('me'));
+  if (me.rating[1]) {
+    $('rating').hidden = false;
+    $('rating').textContent = `⭐ ${me.rating[0]} · отзывов: ${me.rating[1]}`;
+  }
+  $('games').replaceChildren(...CATALOG.games.map(g => {
+    const b = el('button', 'tile'), art = el('div', 'art', icon(g));
+    art.style.background = `linear-gradient(140deg,${COLORS[g.id] || '#3a3362'},#1d1930)`;
+    b.append(art, el('b', '', name(g)), el('span', '', `от ${Shop.money(Math.min(...g.packs.map(p => p[1])))}`));
+    b.onclick = () => openGame(g);
+    return b;
+  }));
+  $('orders').replaceChildren(...(me.orders.length ? me.orders.map(([no, gameId, units, pay, status]) => {
+    const g = CATALOG.games.find(x => x.id === gameId);
+    const card = el('div', 'card'), top = el('div', 'row'), bottom = el('div', 'row dim');
+    top.append(el('b', '', g ? `${units} ${g.unit}` : gameId), el('b', '', Shop.money(pay)));
+    bottom.append(el('span', '', `№${no}${g ? ' · ' + name(g) : ''}`), el('span', '', STATUS[status] || status));
+    card.append(top, bottom);
+    return card;
+  }) : [el('p', 'card dim', 'Здесь появятся ваши заказы.')]));
+  $('levels').replaceChildren(el('b', '', 'Уровни'), ...CATALOG.levels.map(l =>
+    el('div', 'dim', `${l.name}: от ${Shop.money(l.from)}, кэшбэк ${Math.round(l.cashback * 100)}%`)));
+  $('invite').replaceChildren(el('b', '', '👥 Позовите друга'), el('p', 'dim', `${CATALOG.referralBonus} баллов за первый заказ друга.`));
+  if (me.ref) {
+    const copy = el('button', 'card', 'Скопировать мою ссылку');
+    copy.onclick = () => navigator.clipboard.writeText(me.ref).then(() => copy.textContent = 'Скопировано ✓', () => copy.textContent = me.ref);
+    $('invite').append(copy);
+  } else {
+    $('invite').append(el('p', 'dim', 'Ссылка есть в чате бота: «Позвать друга».'));
+  }
+
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+  $('back').onclick = () => show('home');
+  if (tg && tg.BackButton) tg.BackButton.onClick(() => show('home'));
+  $('tab-packs').onclick = () => { mode = 'packs'; renderBuy(); };
+  $('tab-budget').onclick = () => { mode = 'budget'; renderBuy(); };
+  $('range').oninput = renderBuy;
   $('gift').onchange = () => { $('noteBox').hidden = !$('gift').checked; };
 
   $('buy').onclick = () => {
-    const target = $('target').value.trim();
+    let target = $('target').value.trim();
+    if (game.idType === 'idzone') target = `${target} ${$('zone').value.trim()}`;
     if (!Shop.validTarget(game.idType, target)) {
-      $('hint').textContent = 'Заполните: ' + game.idLabel;
+      $('hint').textContent = game.idType === 'idzone' ? 'Заполните User ID и Zone ID' : 'Заполните: ' + game.idLabel;
       $('target').focus();
       return;
     }
     $('hint').textContent = '';
     const data = JSON.stringify({ game: game.id, items: items(), target, gift: $('gift').checked, note: $('note').value.trim() });
-    if (tg && tg.initData !== undefined && tg.platform !== 'unknown') tg.sendData(data);
+    if (inTelegram) tg.sendData(data);
     else $('hint').textContent = 'Демо: в Telegram заказ уйдёт боту на подтверждение.';
   };
-  render();
+  show('home');
 </script>
 </body>
 </html>

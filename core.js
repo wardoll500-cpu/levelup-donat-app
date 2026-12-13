@@ -114,7 +114,7 @@
         o.status = 'rejected';
         refund(o);
         return [
-          { to: o.userId, text: `❌ Оплата по заказу №${no} не найдена. Баллы возвращены. Напишите в поддержку.`, buttons: [[btn('⬅️ Меню', 'menu')]] },
+          { to: o.userId, refresh: true, text: `❌ Оплата по заказу №${no} не найдена. Баллы возвращены. Напишите в поддержку.`, buttons: [[btn('⬅️ Меню', 'menu')]] },
           { to: id, text: `Заказ №${no} отклонён.` }
         ];
       }
@@ -123,7 +123,7 @@
       const before = level(u).name;
       u.points += back;
       u.spent += o.pay;
-      const out = [{ to: o.userId, text: `✅ Заказ №${no} выполнен: ${totalUnits(o.items)} ${g.unit}.\n+${back} баллов.${level(u).name !== before ? `\n🏆 Новый уровень: ${level(u).name}!` : ''}`, buttons: [[btn('⬅️ Меню', 'menu')]] }];
+      const out = [{ to: o.userId, refresh: true, text: `✅ Заказ №${no} выполнен: ${totalUnits(o.items)} ${g.unit}.\n+${back} баллов.${level(u).name !== before ? `\n🏆 Новый уровень: ${level(u).name}!` : ''}`, buttons: [[1, 2, 3, 4, 5].map(n => btn(`${n}⭐`, `rate:${no}:${n}`)), [btn('⬅️ Меню', 'menu')]] }];
       if (o.gift) out.push({ to: o.userId, text: `🎁 Перешлите другу:\n\n«${o.note}»\nТебе подарили ${totalUnits(o.items)} ${g.unit} (${g.title}) через ${catalog.shopName}!` });
       if (!u.bought && u.ref && db.users[u.ref]) {
         db.users[u.ref].points += catalog.referralBonus;
@@ -144,7 +144,14 @@
         o.status = 'cancelled';
         refund(o);
         u.step = null;
-        return [{ to: id, text: `Заказ №${a} отменён.` }, menu(id)];
+        return [{ to: id, refresh: true, text: `Заказ №${a} отменён.` }, menu(id)];
+      }
+      // Отзыв: только свой выданный заказ и только один раз
+      if (cmd === 'rate') {
+        const o = db.orders[a], stars = Number(b);
+        if (!o || o.userId !== id || o.status !== 'done' || o.rating || ![1, 2, 3, 4, 5].includes(stars)) return [{ to: id, text: 'Оценка уже принята или недоступна.' }];
+        o.rating = stars;
+        return [{ to: id, refresh: true, text: 'Спасибо за оценку! ⭐' }];
       }
       // Пока ждём чек, другие разделы не стирают ожидание.
       if (u.step && u.step.name === 'receipt') {
@@ -251,7 +258,19 @@
       return onText(id, u, String(event.text || '').trim());
     }
 
-    return { handle, db };
+    // Данные для мини-приложения: только своё и общий рейтинг
+    function snapshot(userId) {
+      const id = String(userId), u = user(id);
+      const rated = Object.values(db.orders).filter(o => o.rating);
+      const avg = rated.length ? Math.round(rated.reduce((s, o) => s + o.rating, 0) / rated.length * 100) / 100 : 0;
+      const orders = u.history.slice(-8).reverse().map(no => {
+        const o = db.orders[no];
+        return [o.no, o.gameId, o.items.reduce((s, [units, , n]) => s + units * n, 0), o.pay, o.status];
+      });
+      return { points: u.points, spent: u.spent, orders, rating: [avg, rated.length], ref: opts.botName ? `https://t.me/${opts.botName}?start=ref_${id}` : '' };
+    }
+
+    return { handle, snapshot, db };
   }
 
   const api = { createShop, bestCombo, money, validTarget };
