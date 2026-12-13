@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>LevelUp Donat</title>
+<style>
+  :root { --bg:#120f1d; --card:#1d1930; --line:#2f2a48; --text:#f1eefb; --dim:#948fb0; --lime:#c6f24e; --violet:#7c5cff; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px 14px 110px; max-width:480px; margin:auto; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  h1 { font-size:22px; letter-spacing:-.5px; }
+  h1 b { color:var(--lime); }
+  .badge { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:4px 10px; color:var(--dim); }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:14px; }
+  :focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+  .games { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+  .games button { flex:0 0 auto; padding:10px 14px; white-space:nowrap; }
+  .games .on { background:var(--violet); border-color:var(--violet); }
+  .switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); border-radius:16px; padding:4px; margin:12px 0; }
+  .switch button { border:0; background:none; padding:9px; color:var(--dim); }
+  .switch .on { background:var(--lime); color:#161b05; font-weight:700; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pack { padding:16px 12px; text-align:left; }
+  .pack strong { display:block; font-size:26px; letter-spacing:-1px; }
+  .pack span { color:var(--dim); font-size:12px; }
+  .pack em { display:block; font-style:normal; margin-top:8px; color:var(--lime); font-weight:600; }
+  .pack.on { border-color:var(--lime); box-shadow:0 0 0 1px var(--lime) inset; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .budget { font-size:30px; font-weight:800; }
+  input[type=range] { width:100%; accent-color:var(--lime); margin:12px 0; }
+  .combo { color:var(--dim); white-space:pre-line; }
+  .combo b { color:var(--text); font-size:18px; }
+  label { display:block; margin-top:14px; font-size:13px; color:var(--dim); }
+  input[type=text] { width:100%; margin-top:6px; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  .gift { display:flex; gap:10px; align-items:center; font-size:15px; color:var(--text); }
+  .gift input { width:20px; height:20px; accent-color:var(--lime); }
+  footer { position:fixed; left:0; right:0; bottom:0; padding:12px 14px 16px; background:linear-gradient(transparent,var(--bg) 30%); }
+  #hint { max-width:452px; margin:0 auto 6px; font-size:13px; text-align:center; color:#ffb4a8; min-height:18px; }
+  #buy { display:block; width:100%; max-width:452px; margin:auto; padding:15px; border:0; background:var(--lime); color:#161b05; font-weight:800; }
+  #buy:disabled { background:var(--line); color:var(--dim); cursor:default; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LevelUp <b>Donat</b></h1>
+  <span class="badge">кэшбэк до 3%</span>
+</header>
+<nav class="games" id="games"></nav>
+<div class="switch">
+  <button id="tab-packs" class="on">Пакеты</button>
+  <button id="tab-budget">Мне на сумму</button>
+</div>
+<div class="grid" id="packs"></div>
+<div class="panel" id="budget" hidden>
+  <div class="budget" id="sum"></div>
+  <input type="range" id="range" min="10000" max="1000000" step="1000" value="100000" aria-label="Бюджет в сумах">
+  <div class="combo" id="combo"></div>
+</div>
+<label><span id="idLabel"></span>
+  <input type="text" id="target" autocomplete="off">
+</label>
+<label class="gift"><input type="checkbox" id="gift"> 🎁 Это подарок другу</label>
+<label id="noteBox" hidden>Поздравление для открытки
+  <input type="text" id="note" maxlength="200">
+</label>
+<footer>
+  <div id="hint" role="status"></div>
+  <button id="buy" disabled>Выберите пакет</button>
+</footer>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="catalog.js"></script>
+<script src="core.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  let game = CATALOG.games[0], mode = 'packs', picked = null;
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // выбранное: [[номер пакета, количество]]
+  function items() {
+    if (mode === 'packs') return picked === null ? [] : [[picked, 1]];
+    return Object.entries(Shop.bestCombo(game.packs, +$('range').value).counts).map(([i, n]) => [+i, n]);
+  }
+  const total = list => list.reduce((s, [i, n]) => s + game.packs[i][1] * n, 0);
+
+  function render() {
+    $('games').replaceChildren(...CATALOG.games.map(g => {
+      const b = el('button', g === game ? 'on' : '', g.title);
+      b.onclick = () => { game = g; picked = null; $('target').value = ''; $('hint').textContent = ''; render(); };
+      return b;
+    }));
+    $('tab-packs').className = mode === 'packs' ? 'on' : '';
+    $('tab-budget').className = mode === 'budget' ? 'on' : '';
+    $('packs').hidden = mode !== 'packs';
+    $('budget').hidden = mode !== 'budget';
+    $('packs').replaceChildren(...game.packs.map(([units, price], i) => {
+      const b = el('button', 'pack' + (i === picked ? ' on' : ''));
+      b.append(el('strong', '', units), el('span', '', game.unit), el('em', '', Shop.money(price)));
+      b.onclick = () => { picked = i; render(); };
+      return b;
+    }));
+    $('idLabel').textContent = game.idLabel;
+    const list = items(), sum = total(list);
+    if (mode === 'budget') {
+      $('sum').textContent = Shop.money(+$('range').value);
+      const units = list.reduce((s, [i, n]) => s + game.packs[i][0] * n, 0);
+      $('combo').replaceChildren(
+        el('b', '', units ? `${units} ${game.unit} за ${Shop.money(sum)}` : 'На эту сумму пакета нет'),
+        el('div', '', list.map(([i, n]) => `${n} × ${game.packs[i][0]} ${game.unit}`).join('\n'))
+      );
+    }
+    $('buy').disabled = !list.length;
+    $('buy').textContent = list.length ? `Оформить за ${Shop.money(sum)}` : 'Выберите пакет';
+  }
+
+  $('tab-packs').onclick = () => { mode = 'packs'; render(); };
+  $('tab-budget').onclick = () => { mode = 'budget'; render(); };
+  $('range').oninput = render;
+  $('gift').onchange = () => { $('noteBox').hidden = !$('gift').checked; };
+
+  $('buy').onclick = () => {
+    const target = $('target').value.trim();
+    if (!Shop.validTarget(game.idType, target)) {
+      $('hint').textContent = 'Заполните: ' + game.idLabel;
+      $('target').focus();
+      return;
+    }
+    $('hint').textContent = '';
+    const data = JSON.stringify({ game: game.id, items: items(), target, gift: $('gift').checked, note: $('note').value.trim() });
+    if (tg && tg.initData !== undefined && tg.platform !== 'unknown') tg.sendData(data);
+    else $('hint').textContent = 'Демо: в Telegram заказ уйдёт боту на подтверждение.';
+  };
+  render();
+</script>
+</body>
+</html>
