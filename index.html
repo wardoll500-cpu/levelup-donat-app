@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -93,6 +93,22 @@
   .tile span { display:block; margin:0 2px 2px; color:var(--lime); font-size:12px; font-weight:700; }
   .mono { display:grid; place-items:center; background:linear-gradient(140deg,var(--violet),var(--plum)); font-size:24px; font-weight:800; }
 
+  /* Предложение дня, сохранённые игроки, набор из прошлого заказа */
+  .deal { display:flex; align-items:center; gap:12px; width:100%; margin-top:12px; text-align:left; border-color:var(--lime); }
+  .deal > img, .deal > .mono { width:64px; height:64px; border-radius:16px; object-fit:cover; flex:none; }
+  .deal > span:last-child { flex:1; min-width:0; }
+  .deal b, .deal .price, .deal .dim { display:block; overflow-wrap:anywhere; }
+  .deal b { margin-top:6px; font-weight:800; }
+  .deal .price { font-weight:800; color:var(--lime); }
+  .deal .dim { font-variant-numeric:tabular-nums; }
+  s { color:var(--dim); font-weight:600; margin-right:6px; }
+  .saved { margin-top:10px; }
+  .saved > div:last-child { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .saved button { min-height:44px; max-width:100%; padding:0 14px; border-radius:99px; background:var(--surface-2); border:1px solid var(--line-2); font-weight:800; font-size:13px; overflow-wrap:anywhere; }
+  .set { margin-bottom:12px; border-color:var(--lime); }
+  .set span { display:block; }
+  .set .big { margin-top:6px; }
+
   /* Отзывы и пустые состояния */
   .review { padding:14px 16px; }
   .review-top { display:flex; align-items:center; gap:10px; }
@@ -129,6 +145,7 @@
   .pack { position:relative; text-align:left; min-width:0; min-height:104px; padding:14px; border-radius:18px; background:var(--surface); border:1.5px solid var(--line); }
   .pack:last-child:nth-child(odd) { grid-column:1/-1; }
   .pack strong { display:block; font-size:24px; font-weight:800; letter-spacing:-.5px; line-height:1.15; }
+  .pack .cur { width:26px; height:26px; margin-right:7px; vertical-align:-4px; }
   .pack small { display:block; color:var(--dim); font-size:12px; }
   .pack em { display:block; margin-top:10px; font-style:normal; font-weight:800; color:var(--lime); }
   .pack .best { position:absolute; right:10px; top:10px; font-size:10px; padding:2px 8px; }
@@ -226,6 +243,9 @@
     *, *::before, *::after { animation:none !important; transition:none !important; }
     .tap:active:not(:disabled) { transform:none; }
   }
+  .head .lang { margin-left:auto; display:flex; gap:2px; padding:3px; border-radius:14px; background:var(--surface-2); border:1px solid var(--line); flex:0 0 auto; }
+  .lang button { min-width:44px; min-height:38px; border:0; border-radius:11px; background:none; color:var(--dim); font-weight:800; font-size:12px; }
+  .lang button[aria-pressed=true] { background:var(--lime); color:#161b05; }
 </style>
 </head>
 <body>
@@ -235,12 +255,14 @@
     <header class="head">
       <div class="logo" data-icon="up"></div>
       <div><b>LevelUp Donat</b><p class="dim" id="hello"></p></div>
+      <div class="lang" role="group" aria-label="Til / Язык"><button type="button" class="tap" data-lang="uz">UZ</button><button type="button" class="tap" data-lang="ru">RU</button></div>
     </header>
     <section class="hero">
       <svg class="chev" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 45 50 12l35 33M15 68 50 35l35 33M15 91 50 58l35 33"/></svg>
       <div><h1>Донат <span>без пароля</span> от игры</h1><p>Выберите игру, укажите ID и оплатите в сумах</p></div>
       <div class="fan" id="fan" aria-hidden="true"></div>
     </section>
+    <button type="button" class="card deal tap" id="deal" hidden></button>
     <section class="card wallet">
       <div><div class="dim">Ваш кошелёк</div><div class="big" id="balance"></div></div>
       <button type="button" class="btn btn-lime tap" id="topupBtn" data-icon="plus">Пополнить</button>
@@ -266,6 +288,7 @@
         <label><span id="idLabel"></span><input type="text" class="input" id="target" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label id="zoneBox">Zone ID<input type="text" class="input" id="zone" inputmode="numeric" autocomplete="off" placeholder="1234"></label>
       </div>
+      <div class="saved" id="saved" hidden><div class="dim">Сохранённые игроки</div><div id="savedList"></div></div>
       <p class="note" data-icon="shield">Пароль от аккаунта не нужен и мы его не спрашиваем.</p>
     </div>
 
@@ -274,6 +297,7 @@
       <button type="button" class="tap" id="tab-packs">Пакеты</button>
       <button type="button" class="tap" id="tab-budget">Мне на сумму</button>
     </div>
+    <div class="card set" id="set" aria-live="polite" hidden><div class="dim">Выбранный набор</div><div id="setList"></div><div class="big" id="setTotal"></div></div>
     <div class="grid" id="packs"></div>
     <div class="card" id="budget">
       <div class="dim">Ваш бюджет</div>
@@ -317,6 +341,14 @@
       <div class="card"><div class="dim">Баллы</div><div class="big" id="points"></div><div class="dim">1 балл = 1 сум</div></div>
       <div class="card"><div class="dim">Всего куплено</div><div class="big" id="spent"></div></div>
     </div>
+    <div class="sec"><h2>Промокод</h2></div>
+    <div class="card">
+      <div id="promoForm">
+        <label>Введите промокод<input type="text" class="input" id="promo" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <button type="button" class="btn btn-ghost tap" id="promoGo" style="margin-top:10px" disabled>Применить</button>
+      </div>
+      <div id="promoOn" hidden><div class="dim">Ваш промокод</div><div class="big" id="promoCode"></div></div>
+    </div>
     <div class="sec"><h2>Уровни и кэшбэк</h2></div>
     <div class="card levels">
       <table>
@@ -333,6 +365,8 @@
       <li><i>2</i><div><b>Оплатите</b><span>С баланса кошелька или переводом на карту со скриншотом чека.</span></div></li>
       <li><i>3</i><div><b>Получите донат</b><span>Мы проверяем оплату и выдаём заказ. Статус виден во вкладке «Заказы».</span></div></li>
     </ol>
+    <button type="button" class="btn btn-ghost tap" id="help" data-icon="chat" style="margin-top:12px">Помощь</button>
+    <p class="note" data-icon="info">Бот попросит написать вопрос в чате.</p>
     <div class="sec"><h2>Все отзывы</h2></div>
     <div class="stack" id="allReviews"></div>
   </main>
@@ -389,14 +423,60 @@
   const rows = v => Array.isArray(v) ? v.filter(Array.isArray) : [];
   const me = {
     points: num(raw.points), spent: num(raw.spent), balance: num(raw.balance),
-    orders: rows(raw.orders), topups: rows(raw.topups),
+    orders: rows(raw.orders), topups: rows(raw.topups), players: rows(raw.players),
     rating: Array.isArray(raw.rating) ? [num(raw.rating[0]), num(raw.rating[1])] : [0, 0],
     reviews: rows(raw.reviews).filter(r => num(r[1]) >= 1),
     ref: typeof raw.ref === 'string' ? raw.ref : ''
   };
 
-  const STATUS = { new: 'Ждёт оплату', check: 'Проверяем', done: 'Выдан', rejected: 'Отклонён', cancelled: 'Отменён' };
-  const TOPUP_STATUS = Object.assign({}, STATUS, { done: 'Зачислено', rejected: 'Отклонено', cancelled: 'Отменено' });
+  // Язык: по умолчанию узбекский. Выбор в приложении помнится, пока в боте не выбрали другой.
+  const botLang = raw.lang === 'ru' || raw.lang === 'uz' ? raw.lang : '';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('lang')); } catch (e) { /* хранилище недоступно */ }
+  const LANG = saved && saved.from === botLang && (saved.lang === 'ru' || saved.lang === 'uz') ? saved.lang : botLang || 'uz';
+  const T = (ru, uz) => LANG === 'uz' ? uz : ru;
+  const money = v => Shop.money(v, LANG);
+  const unitOf = g => T(g.unit, g.unitUz || g.unit);
+  const lvName = l => T(l.name, l.nameUz || l.name);
+
+  const UZ = {
+    'Донат': 'O‘yin', 'без пароля': 'parolisiz', 'от игры': 'donat',
+    'Выберите игру, укажите ID и оплатите в сумах': 'O‘yinni tanlang, ID kiriting va so‘mda to‘lang',
+    'Ваш кошелёк': 'Hamyoningiz', 'Пополнить': 'To‘ldirish', 'Игры и сервисы': 'O‘yinlar va xizmatlar', 'Последние отзывы': 'So‘nggi fikrlar',
+    'Данные получателя': 'Qabul qiluvchi ma’lumoti', 'Пароль от аккаунта не нужен и мы его не спрашиваем.': 'Akkaunt paroli kerak emas va biz uni so‘ramaymiz.',
+    'Сколько пополнить': 'Qancha to‘ldiramiz', 'Пакеты': 'Paketlar', 'Мне на сумму': 'Summaga qarab', 'Ваш бюджет': 'Byudjetingiz',
+    'Это подарок другу': 'Do‘stga sovg‘a', 'Добавим открытку с поздравлением': 'Tabriknoma qo‘shamiz', 'Поздравление для открытки': 'Tabriknoma matni',
+    'После выполнения бот пришлёт вам открытку, её можно переслать другу. В поле выше укажите данные друга.': 'Buyurtma bajarilgach, bot tabriknoma yuboradi, uni do‘stingizga jo‘nating. Yuqorida do‘stingiz ma’lumotini kiriting.',
+    'Оплата': 'To‘lov', 'С баланса': 'Balansdan', 'Переводом': 'O‘tkazma orqali', 'На карту, затем скриншот чека в чат': 'Kartaga, so‘ng chek skrinshotini chatga',
+    'Пополнить баланс': 'Balansni to‘ldirish', 'Отзывы об игре': 'O‘yin haqida fikrlar', 'Мои заказы': 'Buyurtmalarim', 'Покупки': 'Xaridlar', 'Пополнения': 'To‘ldirishlar',
+    'Мой профиль': 'Profilim', 'Баллы': 'Ballar', '1 балл = 1 сум': '1 ball = 1 so‘m', 'Всего куплено': 'Jami xarid', 'Уровни и кэшбэк': 'Darajalar va keshbek',
+    'Уровень': 'Daraja', 'Покупки от': 'Xarid (dan)', 'Кэшбэк': 'Keshbek', 'Позовите друга': 'Do‘st chaqiring', 'Как это работает': 'Qanday ishlaydi',
+    'Выберите игру и пакет': 'O‘yin va paketni tanlang', 'Укажите ID или @username. Пароль не нужен.': 'ID yoki @username kiriting. Parol kerak emas.',
+    'Оплатите': 'To‘lang', 'С баланса кошелька или переводом на карту со скриншотом чека.': 'Hamyon balansidan yoki kartaga o‘tkazib, chek skrinshoti bilan.',
+    'Получите донат': 'Donatni oling', 'Мы проверяем оплату и выдаём заказ. Статус виден во вкладке «Заказы».': 'To‘lovni tekshirib, buyurtmani beramiz. Holati «Buyurtmalar» bo‘limida.',
+    'Все отзывы': 'Barcha fikrlar', 'Главная': 'Asosiy', 'Заказы': 'Buyurtmalar', 'Профиль': 'Profil', 'Другая сумма, сум': 'Boshqa summa, so‘m',
+    'Бот пришлёт реквизиты. Переведите сумму и отправьте скриншот чека: баланс пополнится после проверки.': 'Bot rekvizitlarni yuboradi. Pulni o‘tkazib, chek skrinshotini yuboring: balans tekshiruvdan so‘ng to‘ldiriladi.',
+    'Назад': 'Orqaga', 'Закрыть': 'Yopish', 'Разделы': 'Bo‘limlar', 'Способ выбора': 'Tanlash usuli', 'Способ оплаты': 'To‘lov usuli', 'Раздел истории': 'Tarix bo‘limi',
+    'Бюджет в сумах': 'Byudjet, so‘mda', 'С днём рождения!': 'Tug‘ilgan kuningiz bilan!', 'Например, 75 000': 'Masalan, 75 000',
+    'Сохранённые игроки': 'Saqlangan o‘yinchilar', 'Выбранный набор': 'Tanlangan to‘plam',
+    'Промокод': 'Promokod', 'Введите промокод': 'Promokodni kiriting', 'Применить': 'Qo‘llash', 'Ваш промокод': 'Promokodingiz',
+    'Помощь': 'Yordam', 'Бот попросит написать вопрос в чате.': 'Bot savolingizni chatga yozishni so‘raydi.'
+  };
+  function translatePage() {
+    document.documentElement.lang = LANG;
+    if (LANG !== 'uz') return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      const key = node.textContent.trim();
+      if (UZ[key] && node.parentElement.tagName !== 'SCRIPT') node.textContent = node.textContent.replace(key, UZ[key]);
+    }
+    document.querySelectorAll('[aria-label],[placeholder]').forEach(e => {
+      for (const a of ['aria-label', 'placeholder']) if (UZ[e.getAttribute(a)]) e.setAttribute(a, UZ[e.getAttribute(a)]);
+    });
+  }
+
+  const STATUS = { new: T('Ждёт оплату', 'To‘lov kutilmoqda'), check: T('Проверяем', 'Tekshirilmoqda'), done: T('Выдан', 'Bajarildi'), rejected: T('Отклонён', 'Rad etildi'), cancelled: T('Отменён', 'Bekor qilindi') };
+  const TOPUP_STATUS = Object.assign({}, STATUS, { done: T('Зачислено', 'Tushirildi'), rejected: T('Отклонено', 'Rad etildi'), cancelled: T('Отменено', 'Bekor qilindi') });
   const MIN_TOPUP = 5000, MAX_TOPUP = 5000000;
   const ICONS = {
     up: '<path d="m6 12 6-6 6 6M6 19l6-6 6 6"/>',
@@ -418,6 +498,8 @@
 
   let game = CATALOG.games[0], mode = 'packs', picked = null, view = 'home';
   let payChoice = null, amount = 50000, opener = null, toastTimer;
+  // set — набор из прошлого заказа [[номер пакета, количество]]; deal — предложение дня из профиля
+  let set = null, deal = null, dealTimer;
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -434,7 +516,7 @@
   function stars(n) {
     const box = el('span', 'stars');
     box.setAttribute('role', 'img');
-    box.setAttribute('aria-label', `Оценка ${n} из 5`);
+    box.setAttribute('aria-label', T(`Оценка ${n} из 5`, `Baho: 5 dan ${n}`));
     for (let i = 1; i <= 5; i++) {
       const t = document.createElement('template');
       t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.500 2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>';
@@ -445,7 +527,9 @@
   }
   const name = g => g.title.slice(g.title.indexOf(' ') + 1);
   const findGame = id => CATALOG.games.find(x => x.id === id);
-  const minPrice = g => Math.min(...g.packs.map(p => p[1]));
+  // Пакеты игры с учётом действующего предложения дня
+  const packsOf = g => g.packs.map((p, i) => deal && deal.game === g && deal.pack === i ? [p[0], deal.price] : p);
+  const minPrice = g => Math.min(...packsOf(g).map(p => p[1]));
   const group = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const percent = v => Math.round(v * 100) + '%';
   const level = () => [...CATALOG.levels].reverse().find(l => me.spent >= l.from) || CATALOG.levels[0];
@@ -475,20 +559,20 @@
     const l = level(), next = CATALOG.levels.find(x => x.from > me.spent);
     const top = el('span', 'lvl-top'), badge = el('span', 'badge'), mid = el('div');
     badge.append(icon('up'));
-    mid.append(el('span', 'dim', 'Ваш уровень'), el('b', '', l.name));
-    top.append(badge, mid, el('span', 'chip', `Кэшбэк ${percent(l.cashback)}`));
+    mid.append(el('span', 'dim', T('Ваш уровень', 'Darajangiz')), el('b', '', lvName(l)));
+    top.append(badge, mid, el('span', 'chip', T(`Кэшбэк ${percent(l.cashback)}`, `Keshbek ${percent(l.cashback)}`)));
     const bar = el('div', 'bar'), fill = el('i');
     const share = next ? Math.max(0, Math.min(100, (me.spent - l.from) / (next.from - l.from) * 100)) : 100;
     fill.style.width = share + '%';
     bar.append(fill);
-    box.replaceChildren(top, bar, el('div', 'dim', next ? `До уровня «${next.name}»: ${Shop.money(next.from - me.spent)}` : 'Максимальный уровень достигнут'));
+    box.replaceChildren(top, bar, el('div', 'dim', next ? T(`До уровня «${next.name}»: ${money(next.from - me.spent)}`, `«${lvName(next)}» darajasigacha: ${money(next.from - me.spent)}`) : T('Максимальный уровень достигнут', 'Eng yuqori darajaga yetdingiz')));
   }
 
   function reviewList(box, list, emptyText) {
-    if (!list.length) return box.replaceChildren(empty('chat', 'Отзывов пока нет', emptyText));
+    if (!list.length) return box.replaceChildren(empty('chat', T('Отзывов пока нет', 'Hozircha fikrlar yo‘q'), emptyText));
     box.replaceChildren(...list.map(([firstName, n, text, gameId]) => {
       const card = el('article', 'card review'), top = el('div', 'review-top'), who = el('div');
-      const author = String(firstName || 'Покупатель'), g = findGame(gameId);
+      const author = String(firstName || T('Покупатель', 'Xaridor')), g = findGame(gameId);
       who.append(el('b', '', author), stars(Math.min(5, Math.round(num(n)))));
       top.append(el('span', 'avatar', Array.from(author)[0].toUpperCase()), who);
       if (g) {
@@ -505,24 +589,34 @@
 
   // выбранное: [[номер пакета, количество]]
   function items() {
-    if (mode === 'packs') return picked === null ? [] : [[picked, 1]];
-    return Object.entries(Shop.bestCombo(game.packs, +$('range').value).counts).map(([i, n]) => [+i, n]);
+    if (mode === 'packs') return set || (picked === null ? [] : [[picked, 1]]);
+    return Object.entries(Shop.bestCombo(packsOf(game), +$('range').value).counts).map(([i, n]) => [+i, n]);
   }
-  const total = list => list.reduce((s, [i, n]) => s + game.packs[i][1] * n, 0);
+  const total = list => { const packs = packsOf(game); return list.reduce((s, [i, n]) => s + packs[i][1] * n, 0); };
+  const lineOf = ([i, n]) => el('span', 'dim', `${n} × ${group(game.packs[i][0])} ${unitOf(game)}`);
   const canBalance = sum => me.balance > 0 && me.balance >= (sum || minPrice(game));
   const payMethod = sum => canBalance(sum) && payChoice !== 'card' ? 'balance' : 'card';
 
   function buildPacks() {
     const rate = ([units, price]) => price / units;
-    const bestRate = Math.min(...game.packs.map(rate));
-    $('packs').replaceChildren(...game.packs.map((pack, i) => {
+    const packs = packsOf(game);
+    const bestRate = Math.min(...packs.map(rate));
+    $('packs').replaceChildren(...packs.map((pack, i) => {
       const [units, price] = pack;
       const b = el('button', 'pack tap'), tick = el('span', 'tick');
       b.type = 'button';
       tick.append(icon('check'));
-      b.append(el('strong', '', group(units)), el('small', '', game.unit), el('em', '', Shop.money(price)), tick);
-      if (rate(pack) === bestRate) b.append(el('span', 'chip best', 'Выгодно'));
-      b.onclick = () => { picked = i; $('hint').textContent = ''; renderBuy(); };
+      const cost = el('em', '', money(price));
+      if (price !== game.packs[i][1]) cost.prepend(el('s', '', money(game.packs[i][1])));
+      const coin = el('img', 'cur');
+      coin.alt = '';
+      coin.src = `img/cur-${game.id}.svg`;
+      coin.onerror = () => coin.remove();
+      const amount = el('strong', '', group(units));
+      amount.prepend(coin);
+      b.append(amount, el('small', '', unitOf(game)), cost, tick);
+      if (rate(pack) === bestRate) b.append(el('span', 'chip best', T('Выгодно', 'Foydali')));
+      b.onclick = () => { picked = i; set = null; $('hint').textContent = ''; renderBuy(); };
       return b;
     }));
   }
@@ -533,52 +627,161 @@
     $('tab-budget').setAttribute('aria-pressed', mode === 'budget');
     $('packs').hidden = mode !== 'packs';
     $('budget').hidden = mode !== 'budget';
-    [...$('packs').children].forEach((b, i) => b.setAttribute('aria-pressed', i === picked));
+    [...$('packs').children].forEach((b, i) => b.setAttribute('aria-pressed', set ? set.some(row => row[0] === i) : i === picked));
+    $('set').hidden = mode !== 'packs' || !set;
+    if (set) {
+      $('setList').replaceChildren(...set.map(lineOf));
+      $('setTotal').textContent = money(total(set));
+    }
     if (mode === 'budget') {
       const r = $('range'), value = +r.value;
       r.style.setProperty('--fill', (value - r.min) / (r.max - r.min) * 100 + '%');
-      $('sum').textContent = Shop.money(value);
-      r.setAttribute('aria-valuetext', Shop.money(value));
+      $('sum').textContent = money(value);
+      r.setAttribute('aria-valuetext', money(value));
       const units = list.reduce((s, [i, n]) => s + game.packs[i][0] * n, 0);
       $('combo').replaceChildren(
-        el('b', '', units ? `${group(units)} ${game.unit} за ${Shop.money(sum)}` : 'На эту сумму пакета нет'),
-        ...(units ? list.map(([i, n]) => el('span', 'dim', `${n} × ${group(game.packs[i][0])} ${game.unit}`))
-          : [el('span', 'dim', `Минимальный пакет: ${Shop.money(minPrice(game))}`)])
+        el('b', '', units ? `${group(units)} ${unitOf(game)} — ${money(sum)}` : T('На эту сумму пакета нет', 'Bu summaga paket yo‘q')),
+        ...(units ? list.map(lineOf)
+          : [el('span', 'dim', T(`Минимальный пакет: ${money(minPrice(game))}`, `Eng kichik paket: ${money(minPrice(game))}`))])
       );
     }
     const method = payMethod(sum), able = canBalance(sum);
     $('payBalance').disabled = !able;
     $('payBalance').setAttribute('aria-pressed', method === 'balance');
     $('payCard').setAttribute('aria-pressed', method === 'card');
-    $('balanceNote').textContent = `Баланс: ${Shop.money(me.balance)}` +
-      (able ? '' : sum > me.balance ? `, не хватает ${Shop.money(sum - me.balance)}` : ', недостаточно');
+    $('balanceNote').textContent = `${T('Баланс', 'Balans')}: ${money(me.balance)}` +
+      (able ? '' : sum > me.balance ? T(`, не хватает ${money(sum - me.balance)}`, `, ${money(sum - me.balance)} yetmaydi`) : T(', недостаточно', ', yetarli emas'));
     $('gameTopup').hidden = able;
     $('buy').disabled = !list.length;
-    $('buy').textContent = !list.length ? (mode === 'packs' ? 'Выберите пакет' : 'Увеличьте сумму')
-      : `${method === 'balance' ? 'Оплатить с баланса' : 'Оформить'} · ${Shop.money(sum)}`;
+    $('buy').textContent = !list.length ? (mode === 'packs' ? T('Выберите пакет', 'Paketni tanlang') : T('Увеличьте сумму', 'Summani oshiring'))
+      : `${method === 'balance' ? T('Оплатить с баланса', 'Balansdan to‘lash') : T('Оформить', 'Buyurtma berish')} · ${money(sum)}`;
   }
 
   function openGame(g) {
-    game = g; picked = null; mode = 'packs'; payChoice = null;
+    expireDeal();
+    game = g; picked = null; set = null; mode = 'packs'; payChoice = null;
     for (const id of ['target', 'zone', 'note']) $(id).value = '';
     for (const id of ['target', 'zone']) $(id).removeAttribute('aria-invalid');
     $('gift').checked = false; $('noteBox').hidden = true; $('hint').textContent = '';
     $('gameIcon').replaceChildren(art(g));
     $('title').textContent = name(g);
-    $('subtitle').textContent = `${g.unit} · от ${Shop.money(minPrice(g))}`;
-    $('idLabel').textContent = g.idType === 'idzone' ? 'User ID' : g.idType === 'digits' ? 'Player ID' : 'Username получателя';
-    $('target').placeholder = g.idType === 'username' ? '@username' : g.idType === 'idzone' ? '12345678' : 'Только цифры';
-    $('target').inputMode = g.idType === 'username' ? 'text' : 'numeric';
+    $('idLabel').textContent = g.idType === 'tag' ? T('Тег игрока', 'O‘yinchi tegi') : g.idType === 'nick' ? T('Ник в Roblox', 'Roblox niki') : g.idType === 'idzone' ? 'User ID' : g.idType === 'digits' ? 'Player ID' : T('Username получателя', 'Qabul qiluvchi username');
+    $('target').placeholder = g.idType === 'tag' ? '#2PP0Y8' : g.idType === 'nick' ? 'Builder_123' : g.idType === 'username' ? '@username' : g.idType === 'idzone' ? '12345678' : T('Только цифры', 'Faqat raqamlar');
+    $('target').inputMode = g.idType === 'digits' || g.idType === 'idzone' ? 'numeric' : 'text';
     $('zoneBox').hidden = g.idType !== 'idzone';
     $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
-    $('range').min = Math.max(10000, Math.ceil(minPrice(g) / 1000) * 1000);
     $('range').value = 100000;
-    $('rangeMin').textContent = Shop.money($('range').min);
-    $('rangeMax').textContent = Shop.money($('range').max);
+    renderSaved();
+    refreshPrices();
+    reviewList($('gameReviews'), me.reviews.filter(r => r[3] === g.id), T('Отзывы об этой игре появятся здесь.', 'Bu o‘yin haqidagi fikrlar shu yerda ko‘rinadi.'));
+    show('game');
+  }
+
+  // Всё на странице игры, что зависит от цен
+  function refreshPrices() {
+    $('subtitle').textContent = T(`${game.unit} · от ${money(minPrice(game))}`, `${unitOf(game)} · ${money(minPrice(game))} dan`);
+    $('range').min = Math.max(10000, Math.ceil(minPrice(game) / 1000) * 1000);
+    $('rangeMin').textContent = money($('range').min);
+    $('rangeMax').textContent = money($('range').max);
     buildPacks();
     renderBuy();
-    reviewList($('gameReviews'), me.reviews.filter(r => r[3] === g.id), 'Отзывы об этой игре появятся здесь.');
-    show('game');
+  }
+
+  function fillTarget(target) {
+    const parts = game.idType === 'idzone' && /^(\d+)[ ()]+(\d+)\)?$/.exec(target);
+    $('target').value = parts ? parts[1] : target;
+    $('zone').value = parts ? parts[2] : '';
+    for (const id of ['target', 'zone']) $(id).removeAttribute('aria-invalid');
+    $('hint').textContent = '';
+  }
+
+  const goodTarget = (g, t) => typeof t === 'string' && Shop.validTarget(g.idType, t);
+
+  function renderSaved() {
+    const list = [...new Set(me.players.filter(p => p[0] === game.id && goodTarget(game, p[1])).map(p => p[1]))];
+    $('savedList').replaceChildren(...list.map(target => {
+      const b = el('button', 'tap', target);
+      b.type = 'button';
+      b.onclick = () => fillTarget(target);
+      return b;
+    }));
+    $('saved').hidden = !list.length;
+  }
+
+  // Набор из прошлого заказа, только если все пакеты ещё есть в каталоге
+  function orderSet(g, list) {
+    if (!g || !Array.isArray(list) || !list.length) return null;
+    const seen = new Set();
+    for (const row of list) {
+      if (!Array.isArray(row)) return null;
+      const [i, n] = row;
+      if (!Number.isInteger(i) || !g.packs[i] || seen.has(i) || !Number.isInteger(n) || n < 1 || n > 100) return null;
+      seen.add(i);
+    }
+    return list.map(([i, n]) => [i, n]);
+  }
+
+  function repeatOrder(g, target, list) {
+    openGame(g);
+    if (goodTarget(g, target)) fillTarget(target);
+    if (list.length === 1 && list[0][1] === 1) picked = list[0][0];
+    else set = list;
+    renderBuy();
+  }
+
+  // ---------- Предложение дня ----------
+  function readDeal(row) {
+    if (!Array.isArray(row)) return null;
+    const [gameId, pack, price, until] = row;
+    const g = findGame(gameId);
+    const real = g && Number.isInteger(pack) && g.packs[pack] && Number.isFinite(price) && price > 0 && price < g.packs[pack][1]
+      && Number.isFinite(until) && until > Date.now();
+    return real ? { game: g, pack, price, until } : null;
+  }
+
+  function timeLeft() {
+    let s = Math.max(0, Math.ceil((deal.until - Date.now()) / 1000));
+    const days = Math.floor(s / 86400);
+    s %= 86400;
+    const clock = [s / 3600, s % 3600 / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+    const text = days ? `${days} ${T('дн.', 'kun')} ${clock}` : clock;
+    return T(`До конца: ${text}`, `Tugashiga: ${text}`);
+  }
+
+  function renderDeal() {
+    $('deal').hidden = !deal;
+    if (!deal) return $('deal').replaceChildren();
+    const g = deal.game, [units, price] = g.packs[deal.pack];
+    const body = el('span'), cost = el('span', 'price', money(deal.price)), left = el('span', 'dim', timeLeft());
+    left.id = 'dealLeft';
+    cost.prepend(el('s', '', money(price)));
+    body.append(el('span', 'chip', T('Предложение дня', 'Kun taklifi')), el('b', '', `${group(units)} ${unitOf(g)} · ${name(g)}`), cost, left);
+    $('deal').replaceChildren(art(g), body);
+  }
+
+  // true, если предложение только что закончилось: убираем его без перезагрузки
+  function expireDeal() {
+    if (!deal || Date.now() < deal.until) return false;
+    deal = null;
+    clearInterval(dealTimer);
+    renderDeal();
+    renderTiles();
+    if (view === 'game') refreshPrices();
+    return true;
+  }
+
+  function tickDeal() {
+    if (deal && !expireDeal()) $('dealLeft').textContent = timeLeft();
+  }
+
+  function renderTiles() {
+    $('games').replaceChildren(...CATALOG.games.map(g => {
+      const b = el('button', 'tile tap');
+      b.type = 'button';
+      b.append(art(g), el('b', '', name(g)), el('span', '', T(`от ${money(minPrice(g))}`, `${money(minPrice(g))} dan`)));
+      b.onclick = () => openGame(g);
+      return b;
+    }));
   }
 
   function syncBack() {
@@ -611,17 +814,17 @@
   function renderAmount() {
     const ok = Number.isInteger(amount) && amount >= MIN_TOPUP && amount <= MAX_TOPUP;
     [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === amount && !$('amount').value));
-    $('amountHint').textContent = `От ${Shop.money(MIN_TOPUP)} до ${Shop.money(MAX_TOPUP)}`;
+    $('amountHint').textContent = T(`От ${money(MIN_TOPUP)} до ${money(MAX_TOPUP)}`, `${money(MIN_TOPUP)} dan ${money(MAX_TOPUP)} gacha`);
     $('amountHint').className = !ok && $('amount').value ? 'bad' : '';
     $('topupGo').disabled = !ok;
-    $('topupGo').textContent = ok ? `Пополнить на ${Shop.money(amount)}` : 'Введите сумму';
+    $('topupGo').textContent = ok ? T(`Пополнить на ${money(amount)}`, `${money(amount)} to‘ldirish`) : T('Введите сумму', 'Summani kiriting');
   }
 
   function openSheet() {
     opener = document.activeElement;
     amount = 50000;
     $('amount').value = '';
-    $('sheetBalance').textContent = `Сейчас на балансе ${Shop.money(me.balance)}`;
+    $('sheetBalance').textContent = T(`Сейчас на балансе ${money(me.balance)}`, `Hozir balansda: ${money(me.balance)}`);
     renderAmount();
     $('toast').hidden = true;
     $('overlay').hidden = false;
@@ -640,34 +843,49 @@
   }
 
   // ---------- Заполнение экранов ----------
+  translatePage();
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.lang === LANG);
+    b.onclick = () => {
+      if (b.dataset.lang === LANG) return;
+      try { localStorage.setItem('lang', JSON.stringify({ lang: b.dataset.lang, from: botLang })); } catch (e) { return; }
+      location.reload();
+    };
+  });
   document.querySelectorAll('[data-icon]').forEach(e => e.prepend(icon(e.dataset.icon)));
 
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  $('hello').textContent = user && user.first_name ? `Привет, ${user.first_name}! Что пополним?` : 'Привет! Что пополним?';
+  const who = user && user.first_name ? `, ${user.first_name}` : '';
+  $('hello').textContent = T(`Привет${who}! Что пополним?`, `Salom${who}!`);
   $('fan').replaceChildren(...['pubg', 'mlbb', 'ff'].map(findGame).filter(Boolean).map(g => art(g)));
-  $('balance').textContent = Shop.money(me.balance);
+  $('balance').textContent = money(me.balance);
   $('points').textContent = group(Math.round(me.points));
-  $('spent').textContent = Shop.money(me.spent);
+  $('spent').textContent = money(me.spent);
   levelBlock($('rank'));
   levelBlock($('me'));
 
   if (me.rating[1]) {
     const info = el('div');
-    info.append(stars(Math.round(me.rating[0])), el('div', 'dim', `Оценок: ${me.rating[1]}`));
+    info.append(stars(Math.round(me.rating[0])), el('div', 'dim', T(`Оценок: ${me.rating[1]}`, `Baholar: ${me.rating[1]}`)));
     $('rating').replaceChildren(el('span', 'big', String(me.rating[0]).replace('.', ',')), info);
     $('rating').hidden = false;
   }
 
-  $('games').replaceChildren(...CATALOG.games.map(g => {
-    const b = el('button', 'tile tap');
-    b.type = 'button';
-    b.append(art(g), el('b', '', name(g)), el('span', '', `от ${Shop.money(minPrice(g))}`));
-    b.onclick = () => openGame(g);
-    return b;
-  }));
+  deal = readDeal(raw.deal);
+  renderDeal();
+  renderTiles();
+  if (deal) dealTimer = setInterval(tickDeal, 1000);
+  document.addEventListener('visibilitychange', tickDeal);
+  $('deal').onclick = () => {
+    if (expireDeal() || !deal) return;
+    const { game: g, pack } = deal;
+    openGame(g);
+    picked = pack;
+    renderBuy();
+  };
 
-  reviewList($('homeReviews'), me.reviews.slice(0, 3), 'Оцените первый выполненный заказ в чате бота.');
-  reviewList($('allReviews'), me.reviews, 'Оцените первый выполненный заказ в чате бота.');
+  reviewList($('homeReviews'), me.reviews.slice(0, 3), T('Оцените первый выполненный заказ в чате бота.', 'Birinchi bajarilgan buyurtmani bot chatida baholang.'));
+  reviewList($('allReviews'), me.reviews, T('Оцените первый выполненный заказ в чате бота.', 'Birinchi bajarilgan buyurtmani bot chatida baholang.'));
 
   function historyCard(pic, title, sum, sub, status, labels) {
     const card = el('article', 'card order'), body = el('div'), top = el('div', 'between'), bottom = el('div', 'between');
@@ -685,15 +903,23 @@
     return b;
   }
 
-  $('orders').replaceChildren(...(me.orders.length ? me.orders.map(([no, gameId, units, pay, status]) => {
+  $('orders').replaceChildren(...(me.orders.length ? me.orders.map(([no, gameId, units, pay, status, target, bought]) => {
     const g = findGame(gameId);
-    return historyCard(g ? art(g) : badge('receipt'), g ? `${group(num(units))} ${g.unit}` : String(gameId || 'Заказ'),
-      Shop.money(num(pay)), `№${no}${g ? ' · ' + name(g) : ''}`, status, STATUS);
-  }) : [empty('receipt', 'Покупок пока нет', 'Здесь появятся ваши заказы и их статусы.', ['Выбрать игру', () => show('home')])]));
+    const card = historyCard(g ? art(g) : badge('receipt'), g ? `${group(num(units))} ${unitOf(g)}` : String(gameId || T('Заказ', 'Buyurtma')),
+      money(num(pay)), `№${no}${g ? ' · ' + name(g) : ''}`, status, STATUS);
+    const list = orderSet(g, bought);
+    if (list) {
+      const again = el('button', 'link tap', T('Повторить', 'Takrorlash'));
+      again.type = 'button';
+      again.onclick = () => repeatOrder(g, target, list);
+      card.lastChild.append(again);
+    }
+    return card;
+  }) : [empty('receipt', T('Покупок пока нет', 'Hozircha xarid yo‘q'), T('Здесь появятся ваши заказы и их статусы.', 'Buyurtmalaringiz va holati shu yerda ko‘rinadi.'), [T('Выбрать игру', 'O‘yin tanlash'), () => show('home')])]));
 
   $('topups').replaceChildren(...(me.topups.length ? me.topups.map(([no, sum, status]) =>
-    historyCard(badge('wallet'), 'Пополнение', Shop.money(num(sum)), `№${no}`, status, TOPUP_STATUS)
-  ) : [empty('wallet', 'Пополнений пока нет', 'Здесь появится история кошелька.', ['Пополнить баланс', openSheet])]));
+    historyCard(badge('wallet'), T('Пополнение', 'To‘ldirish'), money(num(sum)), `№${no}`, status, TOPUP_STATUS)
+  ) : [empty('wallet', T('Пополнений пока нет', 'Hozircha to‘ldirish yo‘q'), T('Здесь появится история кошелька.', 'Hamyon tarixi shu yerda ko‘rinadi.'), [T('Пополнить баланс', 'Balansni to‘ldirish'), openSheet])]));
 
   function ordersTab(tops) {
     $('orders').hidden = tops;
@@ -705,31 +931,31 @@
   $('levels').replaceChildren(...CATALOG.levels.map(l => {
     const tr = el('tr', l === level() ? 'me' : '');
     if (l === level()) tr.setAttribute('aria-current', 'true');
-    tr.append(el('td', '', l.name), el('td', '', Shop.money(l.from)), el('td', '', percent(l.cashback)));
+    tr.append(el('td', '', lvName(l)), el('td', '', money(l.from)), el('td', '', percent(l.cashback)));
     return tr;
   }));
-  $('pointsRule').append(`Кэшбэк начисляется баллами за выполненные заказы. Баллами можно оплатить до ${percent(CATALOG.maxPointsShare)} заказа.`);
+  $('pointsRule').append(T(`Кэшбэк начисляется баллами за выполненные заказы. Баллами можно оплатить до ${percent(CATALOG.maxPointsShare)} заказа.`, `Keshbek bajarilgan buyurtmalar uchun ball sifatida beriladi. Buyurtmaning ${percent(CATALOG.maxPointsShare)} gacha qismini ball bilan to‘lash mumkin.`));
 
-  $('invite').append(el('p', '', `${group(CATALOG.referralBonus)} баллов вам за первый выполненный заказ друга.`));
+  $('invite').append(el('p', '', T(`${group(CATALOG.referralBonus)} баллов вам за первый выполненный заказ друга.`, `Do‘stingizning birinchi bajarilgan buyurtmasi uchun sizga ${group(CATALOG.referralBonus)} ball.`)));
   if (me.ref) {
-    const copy = el('button', 'btn btn-ghost tap'), label = el('span', '', 'Скопировать мою ссылку');
+    const copy = el('button', 'btn btn-ghost tap'), label = el('span', '', T('Скопировать мою ссылку', 'Havolamni nusxalash'));
     copy.type = 'button';
     copy.style.marginTop = '14px';
     copy.append(icon('copy'), label);
     const link = el('p', 'refcode', me.ref);
     copy.onclick = () => {
-      const fail = () => toast('Не удалось скопировать. Выделите ссылку вручную.');
-      const done = () => { label.textContent = 'Ссылка скопирована'; setTimeout(() => label.textContent = 'Скопировать мою ссылку', 2000); };
+      const fail = () => toast(T('Не удалось скопировать. Выделите ссылку вручную.', 'Nusxalab bo‘lmadi. Havolani qo‘lda belgilang.'));
+      const done = () => { label.textContent = T('Ссылка скопирована', 'Havola nusxalandi'); setTimeout(() => label.textContent = T('Скопировать мою ссылку', 'Havolamni nusxalash'), 2000); };
       if (navigator.clipboard) navigator.clipboard.writeText(me.ref).then(done, fail);
       else fail();
     };
     $('invite').append(copy, link);
   } else {
-    $('invite').append(el('p', 'dim', 'Ссылка есть в чате бота: «Позвать друга».'));
+    $('invite').append(el('p', 'dim', T('Ссылка есть в чате бота: «Позвать друга».', 'Havola bot chatida: «Do‘st chaqirish».')));
   }
 
   [10000, 25000, 50000, 100000, 200000, 500000].forEach(v => {
-    const b = el('button', 'tap', Shop.money(v));
+    const b = el('button', 'tap', money(v));
     b.type = 'button';
     b.dataset.v = v;
     b.onclick = () => { amount = v; $('amount').value = ''; renderAmount(); };
@@ -741,8 +967,14 @@
   $('rank').onclick = () => show('profile');
   $('back').onclick = () => show('home');
   if (tg && tg.BackButton) tg.BackButton.onClick(() => $('overlay').hidden ? show('home') : closeSheet());
-  $('tab-packs').onclick = () => { mode = 'packs'; $('hint').textContent = ''; renderBuy(); };
-  $('tab-budget').onclick = () => { mode = 'budget'; $('hint').textContent = ''; renderBuy(); };
+  function setMode(next) {
+    if (next !== mode) set = null;
+    mode = next;
+    $('hint').textContent = '';
+    renderBuy();
+  }
+  $('tab-packs').onclick = () => setMode('packs');
+  $('tab-budget').onclick = () => setMode('budget');
   $('tab-buys').onclick = () => ordersTab(false);
   $('tab-tops').onclick = () => ordersTab(true);
   $('range').oninput = renderBuy;
@@ -764,8 +996,26 @@
   };
   $('topupGo').onclick = () => {
     if (!Number.isInteger(amount) || amount < MIN_TOPUP || amount > MAX_TOPUP) return;
-    if (inTelegram) tg.sendData(JSON.stringify({ action: 'topup', amount }));
-    else { closeSheet(); toast('Демо: в Telegram бот пришлёт реквизиты для пополнения.'); }
+    if (inTelegram) tg.sendData(JSON.stringify({ action: 'topup', amount, lang: LANG }));
+    else { closeSheet(); toast(T('Демо: в Telegram бот пришлёт реквизиты для пополнения.', 'Demo: Telegramda bot rekvizitlarni yuboradi.')); }
+  };
+
+  const promo = typeof raw.promo === 'string' ? raw.promo.trim() : '';
+  if (promo) {
+    $('promoCode').textContent = promo;
+    $('promoForm').hidden = true;
+    $('promoOn').hidden = false;
+  }
+  $('promo').oninput = () => { $('promoGo').disabled = !$('promo').value.trim(); };
+  $('promoGo').onclick = () => {
+    const code = $('promo').value.trim();
+    if (!code) return;
+    if (inTelegram) tg.sendData(JSON.stringify({ action: 'promo', code, lang: LANG }));
+    else toast(T('Демо: в Telegram бот проверит промокод.', 'Demo: Telegramda bot promokodni tekshiradi.'));
+  };
+  $('help').onclick = () => {
+    if (inTelegram) tg.sendData(JSON.stringify({ action: 'support', lang: LANG }));
+    else toast(T('Демо: в Telegram бот попросит написать вопрос в чате.', 'Demo: Telegramda bot savolingizni chatga yozishni so‘raydi.'));
   };
 
   $('buy').onclick = () => {
@@ -775,19 +1025,24 @@
       const badZone = game.idType === 'idzone' && /^\d{5,12}$/.test(id);
       const field = $(badZone ? 'zone' : 'target');
       field.setAttribute('aria-invalid', 'true');
-      $('hint').textContent = game.idType === 'idzone' ? 'Проверьте User ID и Zone ID (только цифры)'
-        : game.idType === 'digits' ? 'Проверьте Player ID: от 5 до 15 цифр' : 'Укажите @username (от 5 символов)';
+      $('hint').textContent = game.idType === 'tag' ? T('Тег начинается с #, он виден в профиле игры', 'Teg # bilan boshlanadi, o‘yin profilida ko‘rinadi') : game.idType === 'nick' ? T('Ник: от 3 до 20 латинских букв, цифр или _', 'Nik: 3–20 ta lotin harfi, raqam yoki _') : game.idType === 'idzone' ? T('Проверьте User ID и Zone ID (только цифры)', 'User ID va Zone ID ni tekshiring (faqat raqam)')
+        : game.idType === 'digits' ? T('Проверьте Player ID: от 5 до 15 цифр', 'Player ID ni tekshiring: 5–15 ta raqam') : T('Укажите @username (от 5 символов)', '@username kiriting (kamida 5 belgi)');
       field.focus({ preventScroll: true });
       field.scrollIntoView({ block: 'center' });
       return;
     }
     $('hint').textContent = '';
+    const hadDeal = deal && deal.game === game && items().some(row => row[0] === deal.pack);
+    if (expireDeal() && hadDeal) {
+      $('hint').textContent = T('Предложение дня закончилось. Проверьте цену и нажмите ещё раз.', 'Kun taklifi tugadi. Narxni tekshirib, yana bosing.');
+      return;
+    }
     const list = items();
     if (!list.length) return;
     const gift = $('gift').checked;
-    const data = JSON.stringify({ game: game.id, items: list, target, gift, note: gift ? $('note').value.trim() : '', pay: payMethod(total(list)) });
+    const data = JSON.stringify({ game: game.id, items: list, target, gift, note: gift ? $('note').value.trim() : '', pay: payMethod(total(list)), lang: LANG });
     if (inTelegram) tg.sendData(data);
-    else toast('Демо: в Telegram заказ уйдёт боту на подтверждение.');
+    else toast(T('Демо: в Telegram заказ уйдёт боту на подтверждение.', 'Demo: Telegramda buyurtma botga tasdiqlash uchun yuboriladi.'));
   };
 
   ordersTab(false);
