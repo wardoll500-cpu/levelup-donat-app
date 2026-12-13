@@ -1,20 +1,20 @@
-// Ассортимент и настройки. Цены ДЕМОНСТРАЦИОННЫЕ (в сумах): замените на свои перед запуском.
+// Ассортимент и настройки. Цены в сумах: не выше розницы yupay.uz на 13.12.2026 (Brawl Stars — пример). Перед продажей сверьте себестоимость.
 (function (root) {
   const CATALOG = {
     shopName: 'LevelUp Donat',
     games: [
       { id: 'pubg', title: '🔫 PUBG Mobile', unit: 'UC', idLabel: 'Player ID (только цифры)', idLabelUz: 'Player ID (faqat raqamlar)', idType: 'digits',
-        packs: [[60, 13000], [325, 62000], [660, 120000], [1800, 300000], [3850, 590000]] },
+        packs: [[60, 12000], [325, 60000], [660, 120000], [1800, 300000], [3850, 590000]] },
       { id: 'ff', title: '🔥 Free Fire', unit: 'алмазов', unitUz: 'almaz', idLabelUz: 'Player ID (faqat raqamlar)', idLabel: 'Player ID (только цифры)', idType: 'digits', short: '💎',
-        packs: [[100, 13000], [310, 38000], [520, 62000], [1060, 122000], [2180, 245000]] },
+        packs: [[110, 10500], [341, 33500], [572, 52000], [1166, 102500], [2398, 203500]] },
       { id: 'mlbb', title: '⚔️ Mobile Legends', unit: 'алмазов', unitUz: 'almaz', idLabelUz: 'ID va Zone ID, masalan 12345678 1234', idLabel: 'ID и Zone ID, например 12345678 1234', idType: 'idzone', short: '💎',
-        packs: [[86, 19000], [172, 37000], [257, 54000], [706, 143000], [2195, 430000]] },
+        packs: [[86, 16000], [172, 32500], [257, 48500], [706, 127000], [2195, 373000]] },
       { id: 'brawl', title: '💥 Brawl Stars', unit: 'гемов', unitUz: 'gem', idLabel: 'тег игрока, например #2PP0Y8', idLabelUz: 'o‘yinchi tegi, masalan #2PP0Y8', idType: 'tag', short: '💎',
         packs: [[30, 26000], [80, 62000], [170, 122000], [360, 245000], [950, 600000]] },
       { id: 'roblox', title: '🟥 Roblox', unit: 'Robux', idLabel: 'ник в Roblox', idLabelUz: 'Roblox nikingiz', idType: 'nick', short: 'R$',
-        packs: [[80, 13000], [400, 62000], [800, 120000], [1700, 250000], [4500, 610000]] },
+        packs: [[100, 15500], [500, 66000], [800, 121500], [1000, 129000], [4500, 647000]] },
       { id: 'stars', title: '⭐ Telegram Stars', unit: 'Stars', idLabel: '@username получателя', idLabelUz: 'qabul qiluvchining @username manzili', idType: 'username', short: '⭐',
-        packs: [[50, 13000], [100, 25000], [250, 61000], [500, 120000], [1000, 237000]] }
+        packs: [[50, 12000], [100, 24500], [250, 61000], [500, 120000], [1000, 237000]] }
     ],
     // Уровни: сколько всего куплено -> какой кэшбэк баллами (1 балл = 1 сум скидки)
     levels: [
