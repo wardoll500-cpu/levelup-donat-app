@@ -12,7 +12,7 @@
       { id: 'brawl', title: '💥 Brawl Stars', unit: 'гемов', unitUz: 'gem', idLabel: 'тег игрока, например #2PP0Y8', idLabelUz: 'o‘yinchi tegi, masalan #2PP0Y8', idType: 'tag', short: '💎',
         packs: [[30, 26000], [80, 62000], [170, 122000], [360, 245000], [950, 600000]] },
       { id: 'roblox', title: '🟥 Roblox', unit: 'Robux', idLabel: 'ник в Roblox', idLabelUz: 'Roblox nikingiz', idType: 'nick', short: 'R$',
-        packs: [[100, 15500], [500, 66000], [800, 121500], [1000, 129000], [4500, 647000]] },
+        packs: [[100, 17700], [500, 66000], [800, 121500], [1000, 129000], [4500, 647000]] },
       { id: 'stars', title: '⭐ Telegram Stars', unit: 'Stars', idLabel: '@username получателя', idLabelUz: 'qabul qiluvchining @username manzili', idType: 'username', short: '⭐',
         packs: [[50, 12000], [100, 24500], [250, 61000], [500, 120000], [1000, 237000]] }
     ],
