@@ -256,14 +256,6 @@
   .head .lang { margin-left:auto; display:flex; gap:2px; padding:3px; border-radius:14px; background:var(--surface-2); border:1px solid var(--line); flex:0 0 auto; }
   .lang button { min-width:44px; min-height:38px; border:0; border-radius:11px; background:none; color:var(--dim); font-weight:800; font-size:12px; }
   .lang button[aria-pressed=true] { background:var(--lime); color:#161b05; }
-  /* Праздничная гирлянда */
-  #app { padding-top:34px; }
-  .garland { position:absolute; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; height:34px; pointer-events:none; z-index:5; }
-  .garland .wire { fill:none; stroke:rgba(255,226,170,.35); stroke-width:.8; }
-  .garland .cap { fill:#8d7a55; }
-  .garland .bulb { fill:#ffe3a3; filter:drop-shadow(0 0 3px #ffb938) drop-shadow(0 0 6px rgba(255,185,56,.6)); animation:glow 2.8s ease-in-out infinite; }
-  .garland g:nth-of-type(2n) .bulb { animation-delay:-1.4s; }
-  @keyframes glow { 50% { opacity:.55; } }
   /* Более спокойное и дорогое оформление */
   body { -webkit-font-smoothing:antialiased; }
   .logo { background:linear-gradient(145deg,#e4ff8f,#b4e62f); box-shadow:0 6px 18px rgba(200,245,81,.22), inset 0 1px 0 rgba(255,255,255,.6); }
@@ -280,6 +272,22 @@
   nav { backdrop-filter:blur(14px); border-color:rgba(255,255,255,.1); }
   nav button .ic { stroke-width:1.6; }
   nav button[aria-current=page] { background:rgba(255,255,255,.08); color:#ffd47a; }
+  /* Новогодний узор внутри карточек */
+  .wallet, .level, .game-head, .deal, .pack, #budget, .profile-hero { position:relative; overflow:hidden; isolation:isolate; }
+  .wallet::after, .level::after, .game-head::after, .deal::after, .pack::after, #budget::after, .profile-hero::after { content:''; position:absolute; right:-6px; bottom:-8px; width:140px; height:110px; max-height:115%; background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20140%20110%27%20fill%3D%27none%27%20stroke%3D%27%23cfe0ff%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cg%20transform%3D%27translate%28112%2030%29%20scale%282.0%29%27%20opacity%3D%270.9%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%2018%29%20scale%280.9%29%27%20opacity%3D%270.6%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28132%2070%29%20scale%280.8%29%27%20opacity%3D%270.5%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2846%2060%29%20scale%280.6%29%27%20opacity%3D%270.4%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-10M0%20-6L-2.5%20-8.5M0%20-6L2.5%20-8.5%27/%3E%3C/g%3E%3Cpath%20opacity%3D%27.7%27%20d%3D%27M96%2048L82%2070H90L78%2088H90L76%20104H116L102%2088H114L102%2070H110ZM96%20104V110%27/%3E%3Cpath%20opacity%3D%27.8%27%20stroke%3D%27%23ffd47a%27%20d%3D%27M62%2040l2%205%205%202-5%202-2%205-2-5-5-2%205-2zM124%2094l1.500%203.500%203.500%201.500-3.500%201.500-1.500%203.500-1.500-3.500-3.500-1.500%203.500-1.500z%27/%3E%3C/svg%3E") no-repeat right bottom / contain; opacity:.17; pointer-events:none; z-index:-1; }
+  .wallet::after { right:128px; bottom:-14px; opacity:.34; }
+  .level::after { right:70px; bottom:-6px; opacity:.3; }
+  .pack::after { width:92px; height:74px; opacity:.28; }
+  .game-head { padding:12px; border-radius:20px; background:linear-gradient(120deg,#2a1d4d,#171124); border:1px solid rgba(255,255,255,.08); margin-bottom:12px; }
+  .game-head::after { opacity:.28; }
+  /* Вкладки */
+  .seg.cats { display:grid; gap:10px; border:0; padding:0; margin:20px 0 14px; }
+  .seg.cats button { min-height:50px; border-radius:18px; border:1px solid rgba(255,255,255,.09); margin:0; background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); color:var(--dim); font-size:12px; letter-spacing:1px; }
+  .seg.cats button[aria-pressed=true] { color:#2a1c00; border-color:transparent; background:linear-gradient(135deg,#ffe7ad,#f2b84b); box-shadow:0 8px 22px rgba(242,184,75,.3), inset 0 1px 0 rgba(255,255,255,.6); }
+  /* Нижние кнопки: отдельные матовые круги */
+  nav { background:none; border:0; box-shadow:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none; display:flex; justify-content:center; gap:22px; }
+  nav button { width:66px; height:66px; min-height:66px; flex:none; border-radius:50%; background:rgba(58,44,96,.42); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12); font-size:10px; }
+  nav button[aria-current=page] { background:rgba(255,212,122,.18); border-color:rgba(255,212,122,.55); color:#ffd47a; }
 </style>
 </head>
 <body>
@@ -833,20 +841,6 @@
       renderTiles();
     };
   });
-  // Гирлянда: три провисающие нити с тёплыми лампочками
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
-  const garland = svg('svg', { class: 'garland', viewBox: '0 0 360 30', preserveAspectRatio: 'xMidYMin slice', 'aria-hidden': 'true' });
-  for (let x = 0; x < 360; x += 120) {
-    garland.append(svg('path', { d: `M${x} 1Q${x + 60} 27 ${x + 120} 1`, class: 'wire' }));
-    for (const t of [.14, .32, .5, .68, .86]) {
-      const lamp = svg('g', { transform: `translate(${x + 120 * t} ${1 + 52 * t * (1 - t)})` });
-      lamp.append(svg('rect', { x: -1.4, y: 0, width: 2.8, height: 3, rx: .8, class: 'cap' }),
-        svg('path', { d: 'M0 2.6C3.4 5.4 3.2 11 0 11S-3.4 5.4 0 2.6Z', class: 'bulb' }));
-      garland.append(lamp);
-    }
-  }
-  document.body.append(garland);
   // Снег на фоне
   {
     const snow = el('div', 'snow');
