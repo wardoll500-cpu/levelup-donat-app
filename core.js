@@ -380,7 +380,7 @@
       u.points -= points; // резервируем; при отмене вернём
       if (method === 'balance') u.balance -= pay;
       const no = String(++db.seq);
-      const o = db.orders[no] = { no, userId: id, gameId: s.gameId, items: s.items, target: s.target, gift: s.gift, note: s.note || '', sum, points, pay, method, status: method === 'balance' ? 'check' : 'new' };
+      const o = db.orders[no] = { no, userId: id, gameId: s.gameId, items: s.items, target: s.target, gift: s.gift, note: s.note || '', sum, points, pay, method, status: method === 'balance' ? 'check' : 'new', at: now() };
       u.history.push(no);
       if (!s.gift && game(s.gameId).idType !== 'code') rememberPlayer(u, s.gameId, s.target);
       const head = `<b>${esc(g.title)}</b>\n${itemsText(id, g, o.items)}`;
@@ -790,7 +790,7 @@
         const o = db.orders[no];
         const g = game(o.gameId);
         const items = g ? o.items.map(([units, , n, label]) => [packIndex(g, units, label), n]).filter(([i]) => i >= 0) : [];
-        return [o.no, o.gameId, totalUnits(o.items), o.pay, o.status, o.gift ? '' : o.target, items];
+        return [o.no, o.gameId, totalUnits(o.items), o.pay, o.status, o.gift ? '' : o.target, items, o.at ? Math.floor(o.at / 1000) : 0];
       });
       const topups = u.topups.slice(-5).reverse().map(no => {
         const t = db.topups[no];
