@@ -18,12 +18,12 @@
     ],
     // Уровни: сколько всего куплено -> какой кэшбэк баллами (1 балл = 1 сум скидки)
     levels: [
-      { name: 'Новичок', nameUz: 'Yangi o‘yinchi', from: 0, cashback: 0.01 },
-      { name: 'Воин', nameUz: 'Jangchi', from: 300000, cashback: 0.02 },
-      { name: 'Легенда', nameUz: 'Afsona', from: 1500000, cashback: 0.03 }
+      { name: 'Новичок', nameUz: 'Yangi o‘yinchi', from: 0, cashback: 0 },
+      { name: 'Воин', nameUz: 'Jangchi', from: 300000, cashback: 0 },
+      { name: 'Легенда', nameUz: 'Afsona', from: 1500000, cashback: 0 }
     ],
-    maxPointsShare: 0.2,   // баллами можно оплатить не больше 20% заказа
-    referralBonus: 3000,   // пригласившему за первый выполненный заказ друга
+    maxPointsShare: 0,      // оплата баллами выключена (было 0.2)
+    referralBonus: 0,      // бонус за друга выключен (было 3000)
     topup: { min: 5000, max: 5000000, presets: [20000, 50000, 100000, 200000] } // пополнение кошелька
   };
   if (typeof module !== 'undefined') module.exports = CATALOG;

@@ -936,6 +936,12 @@
   }));
   $('pointsRule').append(T(`Кэшбэк начисляется баллами за выполненные заказы. Баллами можно оплатить до ${percent(CATALOG.maxPointsShare)} заказа.`, `Keshbek bajarilgan buyurtmalar uchun ball sifatida beriladi. Buyurtmaning ${percent(CATALOG.maxPointsShare)} gacha qismini ball bilan to‘lash mumkin.`));
 
+  // Бонусы выключены в catalog.js: убираем всё, что о них говорит
+  if (!(CATALOG.referralBonus > 0 || CATALOG.maxPointsShare > 0 || CATALOG.levels.some(l => l.cashback > 0))) {
+    const levels = $('levels').closest('.card'), invite = $('invite');
+    [levels.previousElementSibling, levels, $('pointsRule'), invite.previousElementSibling, $('points').parentElement, $('rank'), $('me')].forEach(e => e.hidden = true);
+    invite.hidden = true;
+  }
   $('invite').append(el('p', '', T(`${group(CATALOG.referralBonus)} баллов вам за первый выполненный заказ друга.`, `Do‘stingizning birinchi bajarilgan buyurtmasi uchun sizga ${group(CATALOG.referralBonus)} ball.`)));
   if (me.ref) {
     const copy = el('button', 'btn btn-ghost tap'), label = el('span', '', T('Скопировать мою ссылку', 'Havolamni nusxalash'));
