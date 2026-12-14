@@ -312,10 +312,13 @@
   .about p { margin-top:8px; font-size:13px; color:var(--dim); }
   /* Один главный цвет */
   nav button[aria-current=page] { background:rgba(200,245,81,.16); border-color:rgba(200,245,81,.55); color:var(--lime); }
-  /* Выполненный заказ: фирменный логотип обложкой на всю карточку, поверх затемнение для текста */
-  .order.covered { background:linear-gradient(rgba(16,9,30,.74),rgba(16,9,30,.82)), url(img/logo.webp) center / cover no-repeat, var(--surface); border-color:rgba(200,245,81,.25); }
-  .covered .between, .covered .between .dim, .covered .steps span { text-shadow:0 1px 6px rgba(0,0,0,.8); }
-  .covered .between .dim { color:#d6cff0; }
+  /* Заказы: матовое стекло над мягким цветным свечением */
+  #view-orders { position:relative; isolation:isolate; min-height:70vh; }
+  #view-orders::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
+    radial-gradient(220px 220px at 12% 22%, rgba(134,97,255,.55), transparent 70%),
+    radial-gradient(200px 200px at 92% 46%, rgba(200,245,81,.26), transparent 70%),
+    radial-gradient(260px 260px at 30% 82%, rgba(184,72,255,.34), transparent 70%); }
+  .card.order { background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.16); border-radius:22px; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.3); }
 </style>
 </head>
 <body>
@@ -1046,7 +1049,6 @@
     }
     if (status === 'done') {
       const slip = el('details', 'slip');
-      card.classList.add('covered');
       const rows = [[T('Чек', 'Chek'), `№${no}`], at && [T('Дата', 'Sana'), new Date(at * 1000).toLocaleDateString('ru-RU')],
         g && [T('Товар', 'Mahsulot'), `${name(g)} · ${card.lastChild.querySelector('b').textContent}`], target && target !== '—' && [T('Получатель', 'Qabul qiluvchi'), target],
         [T('Оплачено', 'To‘landi'), money(num(pay))]].filter(Boolean);
