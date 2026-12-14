@@ -147,6 +147,11 @@
   .pack strong { display:block; font-size:24px; font-weight:800; letter-spacing:-.5px; line-height:1.15; }
   .pack .cur { width:26px; height:26px; margin-right:7px; vertical-align:-4px; }
   .pack strong.named { font-size:15px; letter-spacing:0; }
+  .pack .off { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:8px; background:#ff4d6d; color:#fff; font-size:11px; font-weight:800; }
+  .cats { margin:18px 0 12px; }
+  .snow { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
+  .snow i { position:absolute; top:-20px; font-style:normal; color:#cfe6ff; opacity:.7; animation:snow linear infinite; }
+  @keyframes snow { to { transform:translate(30px, 105vh) rotate(360deg); } }
   .pack small { display:block; color:var(--dim); font-size:12px; }
   .pack em { display:block; margin-top:10px; font-style:normal; font-weight:800; color:var(--lime); }
   .pack .best { position:absolute; right:10px; top:10px; font-size:10px; padding:2px 8px; }
@@ -270,7 +275,7 @@
     </section>
     <button type="button" class="card level tap" id="rank"></button>
     <div class="card rating" id="rating" hidden></div>
-    <div class="sec"><h2>Игры и сервисы</h2></div>
+    <div class="seg cats" id="cats"><button type="button" class="tap" data-cat="game" aria-pressed="true"></button><button type="button" class="tap" data-cat="sub" aria-pressed="false"></button></div>
     <div class="grid" id="games"></div>
     <div class="sec"><h2>Последние отзывы</h2></div>
     <div class="stack" id="homeReviews"></div>
@@ -617,6 +622,10 @@
       const amount = el('strong', pack[2] ? 'named' : '', pack[2] || group(units));
       amount.prepend(coin);
       b.append(amount, el('small', '', pack[2] ? '' : unitOf(game)), cost, tick);
+      // Настоящая выгода: цена за единицу по сравнению с самым маленьким пакетом
+      const base = packs.filter(p => p[0]).sort((x, y) => x[0] - y[0])[0];
+      const off = units && base ? Math.round((1 - rate(pack) / rate(base)) * 100) : 0;
+      if (off >= 2) b.append(el('span', 'off', T(`выгода −${off}%`, `foyda −${off}%`)));
       if (rate(pack) === bestRate) b.append(el('span', 'chip best', T('Выгодно', 'Foydali')));
       b.onclick = () => { picked = i; set = null; $('hint').textContent = ''; renderBuy(); };
       return b;
@@ -780,8 +789,30 @@
     if (deal && !expireDeal()) $('dealLeft').textContent = timeLeft();
   }
 
+  let cat = 'game';
+  document.querySelectorAll('#cats button').forEach(b => {
+    b.textContent = b.dataset.cat === 'game' ? T('🎮 Игры', '🎮 O‘yinlar') : T('⭐ Подписки и карты', '⭐ Obunalar va kartalar');
+    b.onclick = () => {
+      cat = b.dataset.cat;
+      document.querySelectorAll('#cats button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      renderTiles();
+    };
+  });
+  // Снег на фоне
+  {
+    const snow = el('div', 'snow');
+    snow.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 40; i++) {
+      const f = el('i', '', '❄');
+      f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 15}s`;
+      // снег идёт и при выключенных анимациях: это праздничное украшение по просьбе владельца
+      f.style.setProperty('animation', `snow ${f.style.animationDuration} linear ${f.style.animationDelay} infinite`, 'important');
+      snow.append(f);
+    }
+    document.body.append(snow);
+  }
   function renderTiles() {
-    $('games').replaceChildren(...CATALOG.games.map(g => {
+    $('games').replaceChildren(...CATALOG.games.filter(g => (g.cat || 'game') === cat).map(g => {
       const b = el('button', 'tile tap');
       b.type = 'button';
       b.append(art(g), el('b', '', name(g)), el('span', '', T(`от ${money(minPrice(g))}`, `${money(minPrice(g))} dan`)));
