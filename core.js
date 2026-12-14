@@ -37,7 +37,7 @@
       let cur = { units: best[b - 1].units, cost: best[b - 1].cost, pick: -1, prev: b - 1 };
       packs.forEach(([units, price], i) => {
         const need = Math.ceil(price / STEP);
-        if (need > b) return;
+        if (need > b || !units) return; // пакеты без единиц (пропуски) в подбор не входят
         const u = best[b - need].units + units;
         const c = best[b - need].cost + price;
         if (u > cur.units || (u === cur.units && c < cur.cost)) cur = { units: u, cost: c, pick: i, prev: b - need };
@@ -54,6 +54,8 @@
   function validTarget(type, s) {
     if (type === 'digits') return /^\d{5,15}$/.test(s);
     if (type === 'idzone') return /^\d{5,12}[ ()]+\d{3,6}\)?$/.test(s);
+    if (type === 'code') return true; // код: получателя указывать не нужно
+    if (type === 'id') return /^[A-Za-z0-9 ()#_.\-]{3,40}$/.test(s);
     if (type === 'tag') return /^#[0289PYLQGRJCUV]{3,12}$/i.test(s);
     if (type === 'nick') return /^[A-Za-z0-9_]{3,20}$/.test(s);
     return /^@[A-Za-z0-9_]{5,32}$/.test(s);
@@ -116,21 +118,23 @@
       return pack && d.until > now() && d.price < pack[1] ? d : null;
     };
     const isDeal = (g, i) => { const d = activeDeal(); return !!d && d.gameId === g.id && d.packIndex === i; };
-    const packsNow = g => g.packs.map(([units, price], i) => [units, isDeal(g, i) ? activeDeal().price : price]);
-    const packIndex = (g, units) => g.packs.findIndex(p => p[0] === units);
+    const packsNow = g => g.packs.map(([units, price, label], i) => [units, isDeal(g, i) ? activeDeal().price : price, ...(label ? [label] : [])]);
+    // Позиция заказа: [единиц, цена, количество, название пакета]
+    const item = (p, n) => p[2] ? [p[0], p[1], n, p[2]] : [p[0], p[1], n];
+    const packIndex = (g, units, label) => g.packs.findIndex(p => label ? p[2] === label : p[0] === units);
     // Те же пакеты по нынешним ценам; null, если какого-то пакета больше нет
     const reprice = (g, items) => {
       const packs = packsNow(g);
-      const out = items.map(([units, , n]) => { const i = packIndex(g, units); return i < 0 ? null : [units, packs[i][1], n]; });
+      const out = items.map(([units, , n, label]) => { const i = packIndex(g, units, label); return i < 0 ? null : item(packs[i], n); });
       return out.every(Boolean) ? out : null;
     };
     const dealLine = (id, g) => {
       const d = activeDeal();
       if (!d || d.gameId !== g.id) return '';
       const [units, price] = g.packs[d.packIndex], T = tr(id), hours = Math.max(1, Math.ceil((d.until - now()) / HOUR));
-      return `🔥 ${T('Акция дня', 'Kun aksiyasi')}: ${units} ${esc(unit(id, g))} — ${num(price)} → <b>${cash(id, d.price)}</b> (${T(`ещё ${hours} ч`, `yana ${hours} soat`)})`;
+      return `🔥 ${T('Акция дня', 'Kun aksiyasi')}: ${esc(g.packs[d.packIndex][2] || `${units} ${unit(id, g)}`)} — ${num(price)} → <b>${cash(id, d.price)}</b> (${T(`ещё ${hours} ч`, `yana ${hours} soat`)})`;
     };
-    const packButtons = (id, g, prefix) => grid(packsNow(g).map(([units, price], i) => btn(`${isDeal(g, i) ? '🔥 ' : ''}${units} ${g.short || unit(id, g)} · ${num(price)}`, `${prefix}:${i}`)));
+    const packButtons = (id, g, prefix) => grid(packsNow(g).map(([units, price], i) => btn(`${isDeal(g, i) ? '🔥 ' : ''}${g.packs[i][2] || `${units} ${g.short || unit(id, g)}`} · ${num(price)}`, `${prefix}:${i}`)));
     const packCard = (id, g, ...extra) => card(esc(g.title), ...extra, dealLine(id, g), tr(id)(`Выберите пакет (${esc(g.unit)}).\nЦены в сумах.`, `Paketni tanlang (${esc(unit(id, g))}).\nNarxlar so‘mda.`));
 
     const helpBtn = id => btn(tr(id)('🆘 Помощь', '🆘 Yordam'), 'help');
@@ -158,8 +162,9 @@
       ...grid(catalog.games.map(g => btn(g.title, `${prefix}:${g.id}`))), [back(langOf(id))]
     ] });
 
-    const itemsText = (id, g, items) => items.map(([units, price, n]) => `▫️ ${n} × ${units} ${esc(unit(id, g))} — ${cash(id, price * n)}`).join('\n');
+    const itemsText = (id, g, items) => items.map(([units, price, n, label]) => `▫️ ${n} × ${label ? esc(label) : `${units} ${esc(unit(id, g))}`} — ${cash(id, price * n)}`).join('\n');
     const totalUnits = items => items.reduce((s, [units, , n]) => s + units * n, 0);
+    const what = (id, g, items) => items.some(i => i[3]) ? items.map(i => `${i[2] > 1 ? `${i[2]} × ` : ''}${esc(i[3])}`).join(', ') : `${totalUnits(items)} ${esc(unit(id, g))}`;
     const totalSum = items => items.reduce((s, [, price, n]) => s + price * n, 0);
     const maxPoints = (u, sum) => Math.min(u.points, Math.floor(sum * catalog.maxPointsShare));
 
@@ -175,6 +180,10 @@
     const cancelBtn = id => btn(tr(id)('✖️ Отмена', '✖️ Bekor qilish'), 'menu');
 
     function askTarget(id, u, gameId, items, gift) {
+      if (game(gameId).idType === 'code') { // код придёт в чат, получателя не спрашиваем
+        u.step = { name: gift ? 'note' : 'confirm', gameId, items, gift, note: '', target: '—' };
+        return gift ? { to: id, text: tr(id)('💌 Напишите короткое поздравление для открытки:', '💌 Tabriknoma uchun qisqa tabrik yozing:') } : summary(id, u);
+      }
       const g = game(gameId), T = tr(id);
       items = reprice(g, items) || items;
       u.step = { name: 'target', gameId, items, gift };
@@ -264,7 +273,7 @@
           text: card(esc(g.title), dealLine(uid, g)),
           buttons: [[btn(T('🛒 Купить', '🛒 Sotib olish'), `g:${g.id}`), btn(T('🔕 Не писать об акциях', '🔕 Aksiya xabarlarini o‘chirish'), 'sub:0')]] };
       });
-      return [...reply(`🔥 Акция включена на ${int(hours)} ч: ${esc(g.title)}, ${pack[0]} ${esc(g.unit)} за ${money(deal.price)} вместо ${money(pack[1])}.\n⚠️ Скидка может привести к убытку: проверьте закупочную цену. Количество не ограничено, баллы и кэшбэк действуют сверх скидки.\nПолучателей рассылки: ${fans.length}.`), ...news];
+      return [...reply(`🔥 Акция включена на ${int(hours)} ч: ${esc(g.title)}, ${esc(pack[2] || `${pack[0]} ${g.unit}`)} за ${money(deal.price)} вместо ${money(pack[1])}.\n⚠️ Скидка может привести к убытку: проверьте закупочную цену. Количество не ограничено, баллы и кэшбэк действуют сверх скидки.\nПолучателей рассылки: ${fans.length}.`), ...news];
     }
 
     // ── промокоды блогеров: привязка один раз и только до первого выполненного заказа ──
@@ -348,9 +357,9 @@
     function adminOrder(o, fileId) {
       const g = game(o.gameId), paid = o.method === 'balance';
       return { to: adminId, fileId, text: card(`🔔 АДМИН: заказ №${o.no}`,
-        `<b>${esc(g.title)}</b>: ${totalUnits(o.items)} ${esc(g.unit)}\n👤 Получатель: <code>${esc(o.target)}</code>`,
+        `<b>${esc(g.title)}</b>: ${what(adminId, g, o.items)}\n👤 Получатель: <code>${esc(o.target)}</code>`,
         paid ? `👛 Оплачен с баланса: <b>${money(o.pay)}</b>` : `💰 Должно прийти: <b>${money(o.pay)}</b>\n⚠️ Проверьте поступление в банке, скриншот легко подделать.`),
-        buttons: [[btn(paid ? '✅ Выдал' : '✅ Оплата есть, выдал', `adm:ok:${o.no}`), btn('❌ Отклонить', `adm:no:${o.no}`)]] };
+        buttons: [...(g.idType === 'code' ? [[btn('✍️ Отправить код клиенту', `reply:${o.userId}`)]] : []), [btn(paid ? '✅ Выдал' : '✅ Оплата есть, выдал', `adm:ok:${o.no}`), btn('❌ Отклонить', `adm:no:${o.no}`)]] };
     }
 
     function createOrder(id, u, usePoints, method) {
@@ -372,7 +381,7 @@
       const no = String(++db.seq);
       const o = db.orders[no] = { no, userId: id, gameId: s.gameId, items: s.items, target: s.target, gift: s.gift, note: s.note || '', sum, points, pay, method, status: method === 'balance' ? 'check' : 'new' };
       u.history.push(no);
-      if (!s.gift) rememberPlayer(u, s.gameId, s.target);
+      if (!s.gift && game(s.gameId).idType !== 'code') rememberPlayer(u, s.gameId, s.target);
       const head = `<b>${esc(g.title)}</b>\n${itemsText(id, g, o.items)}`;
       const orderTitle = T(`🧾 Заказ №${no}`, `🧾 Buyurtma №${no}`);
       if (method === 'balance') {
@@ -468,8 +477,8 @@
       u.points += promoBonus;
       const promoLine = promoBonus ? `\n🎟 ${T(`Бонус по промокоду: +${num(promoBonus)} баллов`, `Promokod bonusi: +${num(promoBonus)} ball`)}` : '';
       const levelUp = loyalty && level(u).name !== before ? `\n🏆 ${T('Новый уровень', 'Yangi daraja')}: <b>${esc(lvlName(c, level(u)))}</b>!` : '';
-      const out = [{ to: o.userId, refresh: true, text: card(T(`✅ Заказ №${no} выполнен`, `✅ Buyurtma №${no} bajarildi`), `<b>${esc(g.title)}</b>: ${totalUnits(o.items)} ${esc(unit(c, g))}${loyalty ? `\n💎 ${T(`Кэшбэк: +${num(cashback)} баллов`, `Keshbek: +${num(cashback)} ball`)}` : ''}${promoLine}${levelUp}`, steps(lang, 'done', false, paid), T('Как всё прошло? Оцените 👇', 'Hammasi qanday o‘tdi? Baholang 👇')), buttons: [[1, 2, 3, 4, 5].map(n => btn(`${n}⭐`, `rate:${no}:${n}`)), [btn(T('🔁 Повторить заказ', '🔁 Buyurtmani takrorlash'), `again:${no}`), back(lang)]] }];
-      if (o.gift) out.push({ to: o.userId, text: T(`🎁 Перешлите другу:\n\n«${esc(o.note)}»\nТебе подарили ${totalUnits(o.items)} ${esc(g.unit)} (${esc(g.title)}) через ${esc(catalog.shopName)}!`, `🎁 Do‘stingizga yuboring:\n\n«${esc(o.note)}»\nSizga ${esc(catalog.shopName)} orqali ${totalUnits(o.items)} ${esc(unit(c, g))} (${esc(g.title)}) sovg‘a qilishdi!`) });
+      const out = [{ to: o.userId, refresh: true, text: card(T(`✅ Заказ №${no} выполнен`, `✅ Buyurtma №${no} bajarildi`), `<b>${esc(g.title)}</b>: ${what(c, g, o.items)}${loyalty ? `\n💎 ${T(`Кэшбэк: +${num(cashback)} баллов`, `Keshbek: +${num(cashback)} ball`)}` : ''}${promoLine}${levelUp}`, steps(lang, 'done', false, paid), T('Как всё прошло? Оцените 👇', 'Hammasi qanday o‘tdi? Baholang 👇')), buttons: [[1, 2, 3, 4, 5].map(n => btn(`${n}⭐`, `rate:${no}:${n}`)), [btn(T('🔁 Повторить заказ', '🔁 Buyurtmani takrorlash'), `again:${no}`), back(lang)]] }];
+      if (o.gift) out.push({ to: o.userId, text: T(`🎁 Перешлите другу:\n\n«${esc(o.note)}»\nТебе подарили ${what(c, g, o.items)} (${esc(g.title)}) через ${esc(catalog.shopName)}!`, `🎁 Do‘stingizga yuboring:\n\n«${esc(o.note)}»\nSizga ${esc(catalog.shopName)} orqali ${what(c, g, o.items)} (${esc(g.title)}) sovg‘a qilishdi!`) });
       if (catalog.referralBonus > 0 && !u.bought && u.ref && db.users[u.ref]) {
         db.users[u.ref].points += catalog.referralBonus;
         out.push({ to: u.ref, refresh: true, text: tr(u.ref)(`👥 Ваш друг сделал первый заказ: <b>+${num(catalog.referralBonus)}</b> баллов.`, `👥 Do‘stingiz birinchi buyurtmasini berdi: <b>+${num(catalog.referralBonus)}</b> ball.`) });
@@ -618,7 +627,7 @@
         if (cmd === 'use') return [{ to: id, text: packCard(id, g, `👤 <code>${esc(target)}</code>`), buttons: [...packButtons(id, g, `sp:${a}`), [back(langOf(id))]] }];
         const pack = /^\d+$/.test(b) && packsNow(g)[Number(b)];
         if (!pack) return [menu(id)];
-        u.step = { name: 'confirm', gameId, items: [[pack[0], pack[1], 1]], target, gift: false, note: '' };
+        u.step = { name: 'confirm', gameId, items: [item(pack, 1)], target, gift: false, note: '' };
         return [summary(id, u)];
       }
       if (cmd === 'shop') return [gameList(id, 'g', T('🛒 Купить донат', '🛒 Donat olish'))];
@@ -646,7 +655,7 @@
       }
       if (cmd === 'p' || cmd === 'gp') {
         const pack = /^\d+$/.test(b) && packsNow(g)[Number(b)];
-        return pack ? [askTarget(id, u, g.id, [[pack[0], pack[1], 1]], cmd === 'gp')] : [menu(id)];
+        return pack ? [askTarget(id, u, g.id, [item(pack, 1)], cmd === 'gp')] : [menu(id)];
       }
       if (cmd === 'b') {
         u.step = { name: 'budget', gameId: g.id };
@@ -705,7 +714,7 @@
         const combo = bestCombo(packs, budget);
         const min = cash(id, Math.min(...packs.map(p => p[1])));
         if (!combo.units) return [{ to: id, text: T(`Минимальный пакет — ${min}. Напишите другую сумму.`, `Eng kichik paket — ${min}. Boshqa summa yozing.`), buttons: [[cancelBtn(id)]] }];
-        const items = Object.entries(combo.counts).map(([i, n]) => [packs[i][0], packs[i][1], n]);
+        const items = Object.entries(combo.counts).map(([i, n]) => item(packs[i], n));
         u.step = { name: 'combo', gameId: g.id, items };
         return [{ to: id, text: card(T(`🧮 Лучший набор на ${cash(id, budget)}`, `🧮 ${cash(id, budget)} uchun eng yaxshi to‘plam`), itemsText(id, g, items), T(`Итого: <b>${combo.units} ${esc(g.unit)}</b> за <b>${cash(id, combo.cost)}</b>`, `Jami: <b>${combo.units} ${esc(unit(id, g))}</b> — <b>${cash(id, combo.cost)}</b>`)), buttons: [[btn(T('✅ Беру набор', '✅ Shuni olaman'), `take:${g.id}`), cancelBtn(id)]] }];
       }
@@ -755,7 +764,7 @@
       const target = String(d.target || '').trim();
       if (!validTarget(g.idType, target)) return bad();
       const gift = d.gift === true;
-      u.step = { name: 'confirm', gameId: g.id, items: d.items.map(([i, n]) => [...packsNow(g)[i], n]), target, gift, note: gift ? String(d.note || '').slice(0, 200) : '', pay: d.pay };
+      u.step = { name: 'confirm', gameId: g.id, items: d.items.map(([i, n]) => item(packsNow(g)[i], n)), target, gift, note: gift ? String(d.note || '').slice(0, 200) : '', pay: d.pay };
       return [summary(id, u)];
     }
 
@@ -779,7 +788,7 @@
       const orders = u.history.slice(-8).reverse().map(no => {
         const o = db.orders[no];
         const g = game(o.gameId);
-        const items = g ? o.items.map(([units, , n]) => [packIndex(g, units), n]).filter(([i]) => i >= 0) : [];
+        const items = g ? o.items.map(([units, , n, label]) => [packIndex(g, units, label), n]).filter(([i]) => i >= 0) : [];
         return [o.no, o.gameId, totalUnits(o.items), o.pay, o.status, o.gift ? '' : o.target, items];
       });
       const topups = u.topups.slice(-5).reverse().map(no => {

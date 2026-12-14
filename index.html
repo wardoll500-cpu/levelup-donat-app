@@ -146,6 +146,7 @@
   .pack:last-child:nth-child(odd) { grid-column:1/-1; }
   .pack strong { display:block; font-size:24px; font-weight:800; letter-spacing:-.5px; line-height:1.15; }
   .pack .cur { width:26px; height:26px; margin-right:7px; vertical-align:-4px; }
+  .pack strong.named { font-size:15px; letter-spacing:0; }
   .pack small { display:block; color:var(--dim); font-size:12px; }
   .pack em { display:block; margin-top:10px; font-style:normal; font-weight:800; color:var(--lime); }
   .pack .best { position:absolute; right:10px; top:10px; font-size:10px; padding:2px 8px; }
@@ -528,7 +529,8 @@
   const name = g => g.title.slice(g.title.indexOf(' ') + 1);
   const findGame = id => CATALOG.games.find(x => x.id === id);
   // Пакеты игры с учётом действующего предложения дня
-  const packsOf = g => g.packs.map((p, i) => deal && deal.game === g && deal.pack === i ? [p[0], deal.price] : p);
+  const packsOf = g => g.packs.map((p, i) => deal && deal.game === g && deal.pack === i ? [p[0], deal.price, p[2], p[3]] : p);
+  const packName = (g, i) => g.packs[i][2] || `${group(g.packs[i][0])} ${unitOf(g)}`;
   const minPrice = g => Math.min(...packsOf(g).map(p => p[1]));
   const group = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const percent = v => Math.round(v * 100) + '%';
@@ -539,7 +541,7 @@
     const img = el('img', cls);
     img.alt = '';
     img.onerror = () => img.replaceWith(mono());
-    img.src = `img/${g.id}.jpg`;
+    img.src = g.img || `img/${g.id}.jpg`;
     return img;
   }
 
@@ -593,12 +595,12 @@
     return Object.entries(Shop.bestCombo(packsOf(game), +$('range').value).counts).map(([i, n]) => [+i, n]);
   }
   const total = list => { const packs = packsOf(game); return list.reduce((s, [i, n]) => s + packs[i][1] * n, 0); };
-  const lineOf = ([i, n]) => el('span', 'dim', `${n} × ${group(game.packs[i][0])} ${unitOf(game)}`);
+  const lineOf = ([i, n]) => el('span', 'dim', `${n} × ${packName(game, i)}`);
   const canBalance = sum => me.balance > 0 && me.balance >= (sum || minPrice(game));
   const payMethod = sum => canBalance(sum) && payChoice !== 'card' ? 'balance' : 'card';
 
   function buildPacks() {
-    const rate = ([units, price]) => price / units;
+    const rate = ([units, price]) => units ? price / units : Infinity;
     const packs = packsOf(game);
     const bestRate = Math.min(...packs.map(rate));
     $('packs').replaceChildren(...packs.map((pack, i) => {
@@ -610,11 +612,11 @@
       if (price !== game.packs[i][1]) cost.prepend(el('s', '', money(game.packs[i][1])));
       const coin = el('img', 'cur');
       coin.alt = '';
-      coin.src = `img/cur-${game.id}.svg`;
+      coin.src = pack[3] || `img/cur-${game.id}.svg`;
       coin.onerror = () => coin.remove();
-      const amount = el('strong', '', group(units));
+      const amount = el('strong', pack[2] ? 'named' : '', pack[2] || group(units));
       amount.prepend(coin);
-      b.append(amount, el('small', '', unitOf(game)), cost, tick);
+      b.append(amount, el('small', '', pack[2] ? '' : unitOf(game)), cost, tick);
       if (rate(pack) === bestRate) b.append(el('span', 'chip best', T('Выгодно', 'Foydali')));
       b.onclick = () => { picked = i; set = null; $('hint').textContent = ''; renderBuy(); };
       return b;
@@ -669,6 +671,9 @@
     $('target').placeholder = g.idType === 'tag' ? '#2PP0Y8' : g.idType === 'nick' ? 'Builder_123' : g.idType === 'username' ? '@username' : g.idType === 'idzone' ? '12345678' : T('Только цифры', 'Faqat raqamlar');
     $('target').inputMode = g.idType === 'digits' || g.idType === 'idzone' ? 'numeric' : 'text';
     $('zoneBox').hidden = g.idType !== 'idzone';
+    $('fields').hidden = g.idType === 'code';
+    if (g.idType === 'id') { $('idLabel').textContent = T('ID игрока (и сервер, если есть)', 'O‘yinchi ID (server bo‘lsa, u ham)'); $('target').placeholder = 'ID'; $('target').inputMode = 'text'; }
+    if (g.idType === 'code') $('hint').textContent = T('ID не нужен: код придёт в чат бота.', 'ID kerak emas: kod bot chatiga keladi.');
     $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
     $('range').value = 100000;
     renderSaved();
@@ -755,7 +760,7 @@
     const body = el('span'), cost = el('span', 'price', money(deal.price)), left = el('span', 'dim', timeLeft());
     left.id = 'dealLeft';
     cost.prepend(el('s', '', money(price)));
-    body.append(el('span', 'chip', T('Предложение дня', 'Kun taklifi')), el('b', '', `${group(units)} ${unitOf(g)} · ${name(g)}`), cost, left);
+    body.append(el('span', 'chip', T('Предложение дня', 'Kun taklifi')), el('b', '', `${packName(g, deal.pack)} · ${name(g)}`), cost, left);
     $('deal').replaceChildren(art(g), body);
   }
 
@@ -905,7 +910,7 @@
 
   $('orders').replaceChildren(...(me.orders.length ? me.orders.map(([no, gameId, units, pay, status, target, bought]) => {
     const g = findGame(gameId);
-    const card = historyCard(g ? art(g) : badge('receipt'), g ? `${group(num(units))} ${unitOf(g)}` : String(gameId || T('Заказ', 'Buyurtma')),
+    const card = historyCard(g ? art(g) : badge('receipt'), g ? (Array.isArray(bought) && bought.some(([i]) => g.packs[i] && g.packs[i][2]) ? bought.filter(([i]) => g.packs[i]).map(([i, n]) => `${n > 1 ? `${n} × ` : ''}${packName(g, i)}`).join(', ') : `${group(num(units))} ${unitOf(g)}`) : String(gameId || T('Заказ', 'Buyurtma')),
       money(num(pay)), `№${no}${g ? ' · ' + name(g) : ''}`, status, STATUS);
     const list = orderSet(g, bought);
     if (list) {
@@ -1026,7 +1031,7 @@
 
   $('buy').onclick = () => {
     const id = $('target').value.trim(), zone = $('zone').value.trim();
-    const target = game.idType === 'idzone' ? `${id} ${zone}` : id;
+    const target = game.idType === 'code' ? '—' : game.idType === 'idzone' ? `${id} ${zone}` : id;
     if (!Shop.validTarget(game.idType, target)) {
       const badZone = game.idType === 'idzone' && /^\d{5,12}$/.test(id);
       const field = $(badZone ? 'zone' : 'target');
