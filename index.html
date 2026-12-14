@@ -673,7 +673,8 @@
     $('zoneBox').hidden = g.idType !== 'idzone';
     $('fields').hidden = g.idType === 'code';
     if (g.idType === 'id') { $('idLabel').textContent = T('ID игрока (и сервер, если есть)', 'O‘yinchi ID (server bo‘lsa, u ham)'); $('target').placeholder = 'ID'; $('target').inputMode = 'text'; }
-    if (g.idType === 'code') $('hint').textContent = T('ID не нужен: код придёт в чат бота.', 'ID kerak emas: kod bot chatiga keladi.');
+    if (g.idType === 'code') $('hint').textContent = T('ID не нужен: код придёт в чат бота. Карты и подписки работают только в своём регионе.', 'ID kerak emas: kod bot chatiga keladi. Kartalar va obunalar faqat o‘z mintaqasida ishlaydi.');
+    if (g.idType === 'login') { $('idLabel').textContent = T('Логин Steam (не пароль)', 'Steam logini (parol emas)'); $('target').placeholder = 'login'; $('target').inputMode = 'text'; }
     $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
     $('range').value = 100000;
     renderSaved();
