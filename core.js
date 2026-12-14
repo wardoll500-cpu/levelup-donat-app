@@ -143,7 +143,7 @@
       [btn(T('🛒 Купить донат', '🛒 Donat olish'), 'shop'), btn(T('🎁 Подарить', '🎁 Sovg‘a qilish'), 'gift')],
       [btn(T('🧮 По бюджету', '🧮 Summaga qarab'), 'budget'), btn(T('👛 Кошелёк', '👛 Hamyon'), 'wallet')],
       [btn(T('⭐ Отзывы', '⭐ Fikrlar'), 'reviews'), ...(loyalty ? [btn(T('🏆 Мой уровень', '🏆 Darajam'), 'me')] : [])],
-      [...(loyalty ? [btn(T('👥 Позвать друга', '👥 Do‘st chaqirish'), 'ref')] : []), btn(T('🌐 O‘zbekcha', '🌐 Русский'), 'lang')],
+      [...(catalog.referralBonus > 0 ? [btn(T('👥 Позвать друга', '👥 Do‘st chaqirish'), 'ref')] : []), btn(T('🌐 O‘zbekcha', '🌐 Русский'), 'lang')],
       [btn(T('📌 Мои игроки', '📌 Saqlangan o‘yinchilar'), 'players'), user(id).notify ? btn(T('🔕 Не писать об акциях', '🔕 Aksiya xabarlarini o‘chirish'), 'sub:0') : btn(T('🔔 Сообщать об акциях', '🔔 Aksiyalardan xabar berish'), 'sub:1')],
       [btn(T('🎟 Промокод', '🎟 Promokod'), 'promo'), helpBtn(id)]
     ]; };
@@ -156,7 +156,7 @@
       return { to: id, text: card(`🎮 ${esc(catalog.shopName)}`,
         `👋 ${T('Привет', 'Salom')}${name ? `, ${esc(oneLine(name, 32))}` : ''}!\n${T('Пополняем игры и Telegram Stars. Пароль от игры не нужен.', 'O‘yinlar va Telegram Stars to‘ldiramiz. O‘yin paroli kerak emas.')}`,
         T('1️⃣ Выберите игру и пакет\n2️⃣ Отправьте ID получателя\n3️⃣ Оплатите картой или с баланса\n4️⃣ Получите донат после проверки', '1️⃣ O‘yin va paketni tanlang\n2️⃣ Qabul qiluvchining ID raqamini yuboring\n3️⃣ Karta yoki balans orqali to‘lang\n4️⃣ Tekshiruvdan so‘ng donatni oling'),
-        ...(loyalty ? [T(`💎 Кэшбэк баллами до ${top}% · 👥 бонус за друга`, `💎 ${top}% gacha keshbek ball · 👥 do‘st uchun bonus`)] : [])) };
+        ...(loyalty ? [T(`💎 Бонус ${top}% с каждой покупки`, `💎 Har bir xariddan ${top}% bonus`)] : [])) };
     };
 
     const gameList = (id, prefix, title) => ({ to: id, text: card(title, tr(id)('Выберите игру 👇', 'O‘yinni tanlang 👇')), buttons: [
@@ -648,7 +648,7 @@
           `${T('Уровень', 'Daraja')}: <b>${esc(lvlName(id, l))}</b> (${T('кэшбэк', 'keshbek')} ${Math.round(l.cashback * 100)}%)\n${'▰'.repeat(filled)}${'▱'.repeat(10 - filled)}\n${next ? T(`До уровня «${esc(next.name)}»: ${cash(id, next.from - u.spent)}`, `«${esc(lvlName(id, next))}» darajasigacha: ${cash(id, next.from - u.spent)}`) : T('Максимальный уровень', 'Eng yuqori daraja')}`,
           `💎 ${T('Баллы', 'Ballar')}: <b>${num(u.points)}</b>\n👛 ${T('Баланс', 'Balans')}: ${cash(id, u.balance)}\n🛒 ${T('Всего куплено', 'Jami xarid')}: ${cash(id, u.spent)}`), buttons: [[back(langOf(id))]] }];
       }
-      if (cmd === 'ref' && loyalty) return [{ to: id, text: card(T('👥 Позвать друга', '👥 Do‘st chaqirish'), `${T('Ваша ссылка', 'Sizning havolangiz')}:\nhttps://t.me/${esc(opts.botName || 'YOUR_BOT')}?start=ref_${id}`, T(`За первый заказ друга вы получите <b>${num(catalog.referralBonus)}</b> баллов.`, `Do‘stingizning birinchi buyurtmasi uchun <b>${num(catalog.referralBonus)}</b> ball olasiz.`)), buttons: [[back(langOf(id))]] }];
+      if (cmd === 'ref' && catalog.referralBonus > 0) return [{ to: id, text: card(T('👥 Позвать друга', '👥 Do‘st chaqirish'), `${T('Ваша ссылка', 'Sizning havolangiz')}:\nhttps://t.me/${esc(opts.botName || 'YOUR_BOT')}?start=ref_${id}`, T(`За первый заказ друга вы получите <b>${num(catalog.referralBonus)}</b> баллов.`, `Do‘stingizning birinchi buyurtmasi uchun <b>${num(catalog.referralBonus)}</b> ball olasiz.`)), buttons: [[back(langOf(id))]] }];
       const g = game(a);
       if (!g) return [menu(id)];
       if (cmd === 'g' || cmd === 'gg') {
