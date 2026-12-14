@@ -307,13 +307,16 @@
   .steps span.on { color:var(--lime); border-color:var(--lime); }
   .slip { margin-top:10px; }
   .slip summary { cursor:pointer; font-weight:800; font-size:13px; color:var(--lime); min-height:32px; }
-  .slip img { display:block; width:88px; height:88px; margin:4px auto 8px; border-radius:18px; }
   .slip .between { gap:10px; padding:5px 0; border-top:1px dashed var(--line-2); font-size:12px; }
   .slip .between b { text-align:right; overflow-wrap:anywhere; }
   .about { margin-top:12px; }
   .about p { margin-top:8px; font-size:13px; color:var(--dim); }
   /* Один главный цвет */
   nav button[aria-current=page] { background:rgba(200,245,81,.16); border-color:rgba(200,245,81,.55); color:var(--lime); }
+  /* Выполненный заказ: фирменный логотип обложкой на всю карточку, поверх затемнение для текста */
+  .order.covered { background:linear-gradient(rgba(16,9,30,.74),rgba(16,9,30,.82)), url(img/logo.webp) center / cover no-repeat, var(--surface); border-color:rgba(200,245,81,.25); }
+  .covered .between, .covered .between .dim, .covered .steps span { text-shadow:0 1px 6px rgba(0,0,0,.8); }
+  .covered .between .dim { color:#d6cff0; }
 </style>
 </head>
 <body>
@@ -1043,13 +1046,12 @@
       card.lastChild.append(bar);
     }
     if (status === 'done') {
-      const slip = el('details', 'slip'), logo = el('img');
-      logo.src = 'img/logo.webp';
-      logo.alt = 'Level Up';
+      const slip = el('details', 'slip');
+      card.classList.add('covered');
       const rows = [[T('Чек', 'Chek'), `№${no}`], at && [T('Дата', 'Sana'), new Date(at * 1000).toLocaleDateString('ru-RU')],
         g && [T('Товар', 'Mahsulot'), `${name(g)} · ${card.lastChild.querySelector('b').textContent}`], target && target !== '—' && [T('Получатель', 'Qabul qiluvchi'), target],
         [T('Оплачено', 'To‘landi'), money(num(pay))]].filter(Boolean);
-      slip.append(el('summary', '', T('Чек', 'Chek')), logo, ...rows.map(([k, v]) => {
+      slip.append(el('summary', '', T('Чек', 'Chek')), ...rows.map(([k, v]) => {
         const row = el('div', 'between');
         row.append(el('span', 'dim', k), el('b', '', v));
         return row;
