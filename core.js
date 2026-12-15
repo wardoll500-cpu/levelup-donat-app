@@ -147,17 +147,18 @@
       [btn(T('📌 Мои игроки', '📌 Saqlangan o‘yinchilar'), 'players'), user(id).notify ? btn(T('🔕 Не писать об акциях', '🔕 Aksiya xabarlarini o‘chirish'), 'sub:0') : btn(T('🔔 Сообщать об акциях', '🔔 Aksiyalardan xabar berish'), 'sub:1')],
       [btn(T('🎟 Промокод', '🎟 Promokod'), 'promo'), helpBtn(id)]
     ]; };
-    const menu = id => {
+    const fullMenu = id => {
       const u = user(id), T = tr(id);
       return { to: id, text: card(`🎮 ${esc(catalog.shopName)}`, `👛 ${T('Баланс', 'Balans')}: <b>${cash(id, u.balance)}</b>${loyalty ? `\n💎 ${T('Баллы', 'Ballar')}: <b>${num(u.points)}</b>` : ''}`, T('Что делаем?', 'Nima qilamiz?')), buttons: menuButtons(id) };
     };
-    const welcome = (id, name) => {
-      const T = tr(id), top = Math.round(Math.max(...catalog.levels.map(l => l.cashback)) * 100);
-      return { to: id, text: card(`🎮 ${esc(catalog.shopName)}`,
-        `👋 ${T('Привет', 'Salom')}${name ? `, ${esc(oneLine(name, 32))}` : ''}!\n${T('Пополняем игры и Telegram Stars. Пароль от игры не нужен.', 'O‘yinlar va Telegram Stars to‘ldiramiz. O‘yin paroli kerak emas.')}`,
-        T('1️⃣ Выберите игру и пакет\n2️⃣ Отправьте ID получателя\n3️⃣ Оплатите картой или с баланса\n4️⃣ Получите донат после проверки', '1️⃣ O‘yin va paketni tanlang\n2️⃣ Qabul qiluvchining ID raqamini yuboring\n3️⃣ Karta yoki balans orqali to‘lang\n4️⃣ Tekshiruvdan so‘ng donatni oling'),
-        ...(loyalty ? [T(`💎 Бонус ${top}% с каждой покупки`, `💎 Har bir xariddan ${top}% bonus`)] : [])) };
-    };
+    // Старт и «меню»: только магазин, помощь и язык
+    const startButtons = id => { const T = tr(id); return [
+      [btn(T('🛍 Открыть магазин', '🛍 Do‘kon ochish'), 'openshop')],
+      [helpBtn(id)],
+      [btn(T('🌐 O‘zbekcha', '🌐 Русский'), 'lang')]
+    ]; };
+    const menu = id => ({ to: id, text: card(`🎮 ${esc(catalog.shopName)}`), buttons: startButtons(id) });
+    const welcome = id => menu(id);
 
     const gameList = (id, prefix, title) => ({ to: id, text: card(title, tr(id)('Выберите игру 👇', 'O‘yinni tanlang 👇')), buttons: [
       ...grid(catalog.games.map(g => btn(g.title, `${prefix}:${g.id}`))), [back(langOf(id))]
@@ -568,6 +569,7 @@
         u.replyTo = a;
         return [{ to: id, text: `✍️ Напишите ответ клиенту <code>${a}</code>. Следующее сообщение уйдёт ему.`, buttons: [[btn('✖️ Отмена', 'rc')]] }];
       }
+      if (cmd === 'openshop') return [menu(id)];
       if (cmd === 'lang') {
         u.lang = u.lang === 'uz' ? 'ru' : 'uz';
         const done = { to: id, refresh: true, text: u.lang === 'uz' ? '🇺🇿 Til o‘zbekchaga o‘zgartirildi.' : '🇷🇺 Язык переключён на русский.' };
@@ -675,10 +677,11 @@
       if (command === '/start') {
         const promo = arg && arg.startsWith('promo_') ? [attachPromo(id, u, arg.slice(6)).msg] : [];
         if (arg && /^ref_\d+$/.test(arg) && arg.slice(4) !== id && !u.ref && !u.bought) u.ref = arg.slice(4);
-        if (u.step && u.step.name === 'receipt') return [welcome(id, name), pending(id, u), ...promo];
+        if (u.step && u.step.name === 'receipt') return [welcome(id), pending(id, u), ...promo];
         u.step = null;
-        return [Object.assign(welcome(id, name), { buttons: menuButtons(id) }), ...promo];
+        return [welcome(id), ...promo];
       }
+      if (command === '/menu') return [fullMenu(id)];
       if (command === '/lang' || command === '/uz' || command === '/ru') {
         const want = command.slice(1);
         if (want === 'lang' || want !== u.lang) return onButton(id, u, 'lang');
