@@ -332,7 +332,8 @@
   .bc-chip::before { content:''; position:absolute; inset:7px 0; border-top:1px solid rgba(90,60,0,.4); border-bottom:1px solid rgba(90,60,0,.4); }
   .bc-chip::after { content:''; position:absolute; inset:0 15px; border-left:1px solid rgba(90,60,0,.4); border-right:1px solid rgba(90,60,0,.4); }
   .bc-wave { width:28px; height:28px; fill:none; stroke:rgba(255,255,255,.8); stroke-width:1.8; stroke-linecap:round; }
-  .bc-number { align-self:flex-start; font-size:21px; font-weight:700; letter-spacing:2px; text-align:left; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 12px rgba(255,255,255,.18); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bc-copy { width:20px; height:20px; flex:none; fill:none; stroke:#fff; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .bc-number { align-self:stretch; display:flex; align-items:center; gap:10px; padding:9px 12px; border:1.5px solid rgba(255,255,255,.6); border-radius:12px; background:rgba(255,255,255,.08); font-size:17px; font-weight:700; letter-spacing:1.5px; text-align:left; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 12px rgba(255,255,255,.18); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .bc-bottom small { display:block; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.65); }
   .bc-bottom b { font-size:13px; letter-spacing:1.5px; }
   .bankcard > div:last-child { font-size:10px; color:rgba(255,255,255,.55); }
@@ -1309,8 +1310,14 @@
     // Карта: объёмная, наклоняется за пальцем или курсором
     const bank = el('div', 'bankcard'), shine = el('i', 'shine');
     const grouped = number ? number.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim() : '•••• •••• •••• ••••';
-    const digits = el('button', 'bc-number tap', grouped);
+    const digits = el('button', 'bc-number tap');
     digits.type = 'button';
+    const NS = 'http://www.w3.org/2000/svg', ci = document.createElementNS(NS, 'svg');
+    ci.setAttribute('viewBox', '0 0 24 24');
+    ci.setAttribute('class', 'bc-copy');
+    ci.setAttribute('aria-hidden', 'true');
+    for (const d of ['M9 9h10v10H9z', 'M5 15V5h10']) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); ci.append(p); }
+    digits.append(ci, el('span', '', grouped));
     digits.setAttribute('aria-label', T('Копировать номер карты', 'Karta raqamini nusxalash'));
     digits.onclick = () => number && copyText(number.replace(/\s/g, ''));
     const chip = el('span', 'bc-chip'), wave = svgIcon('wave');
