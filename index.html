@@ -312,8 +312,8 @@
   /* Карточка «Отзывы | Уровень» */
   .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0; background:none; border:0; box-shadow:none; overflow:visible; }
   .duo::after { display:none; }
-  .duo .half { position:relative; overflow:hidden; isolation:isolate; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.22); }
-  .duo .half { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; text-align:left; min-width:0; border-radius:0; }
+  .duo .half { position:relative; overflow:hidden; isolation:isolate; background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05)); -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4); border:1px solid rgba(255,255,255,.28); border-radius:34px; box-shadow:inset 0 1px 0 rgba(255,255,255,.4), inset 0 -10px 24px rgba(255,255,255,.04), 0 10px 26px rgba(0,0,0,.3); }
+  .duo .half { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; text-align:left; min-width:0; }
   .duo .half b { font-size:17px; font-weight:800; }
   .modal { position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:20px; background:rgba(8,4,16,.72); backdrop-filter:blur(6px); }
   .modal-box { width:100%; max-width:380px; display:grid; gap:12px; }
