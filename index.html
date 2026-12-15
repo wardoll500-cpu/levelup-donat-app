@@ -310,10 +310,19 @@
   /* Один главный цвет */
   nav button[aria-current=page] { background:rgba(200,245,81,.16); border-color:rgba(200,245,81,.55); color:var(--lime); }
   /* Карточка «Отзывы | Уровень» */
-  .duo { display:grid; grid-template-columns:1fr 1fr; padding:0; gap:0; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0; background:none; border:0; box-shadow:none; overflow:visible; }
+  .duo::after { display:none; }
+  .duo .half { position:relative; overflow:hidden; isolation:isolate; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.22); }
   .duo .half { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; text-align:left; min-width:0; border-radius:0; }
-  .duo .half + .half { border-left:1px solid rgba(255,255,255,.1); }
   .duo .half b { font-size:17px; font-weight:800; }
+  .modal { position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:20px; background:rgba(8,4,16,.72); backdrop-filter:blur(6px); }
+  .modal-box { width:100%; max-width:380px; display:grid; gap:12px; }
+  .modal-box p { font-size:14px; line-height:1.5; }
+  .req { display:grid; gap:14px; margin-top:12px; }
+  .req-row { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; }
+  .req-row b { font-size:17px; white-space:nowrap; letter-spacing:.5px; grid-column:1; }
+  .req-row .link { grid-column:2; grid-row:1 / span 2; }
+  .req-warn { color:#ffcf6b; font-weight:700; font-size:13px; }
   .half-top { display:flex; align-items:center; gap:8px; font-size:12px; }
   .half-top .badge { width:30px; height:30px; border-radius:10px; }
   .half-top .badge .ic { width:17px; height:17px; }
@@ -378,6 +387,15 @@
       <div><h1 id="reviewsTitle"></h1></div>
     </header>
     <div class="stack" id="allReviews"></div>
+  </main>
+
+  <main id="view-pay" class="view" hidden>
+    <header class="game-head" style="background:none;border:0;padding:0">
+      <button type="button" class="icon-btn tap" id="payBack" aria-label="Назад" data-icon="back"></button>
+      <div><h1 id="payTitle"></h1></div>
+    </header>
+    <div class="card req" id="reqBox"></div>
+    <button type="button" class="btn btn-lime tap" id="paidBtn" style="margin-top:14px"></button>
   </main>
 
   <main id="view-game" class="view" hidden>
@@ -527,6 +545,7 @@
   const me = {
     points: num(raw.points), spent: num(raw.spent), balance: num(raw.balance),
     orders: rows(raw.orders), topups: rows(raw.topups), players: rows(raw.players),
+    card: typeof raw.card === 'string' ? raw.card.slice(0, 80) : '',
     pop: Array.isArray(raw.pop) ? raw.pop.filter(x => typeof x === 'string').slice(0, 4) : [],
     rating: Array.isArray(raw.rating) ? [num(raw.rating[0]), num(raw.rating[1])] : [0, 0],
     reviews: rows(raw.reviews).filter(r => num(r[1]) >= 1),
@@ -936,7 +955,7 @@
 
   function show(next) {
     view = next;
-    for (const v of ['home', 'game', 'orders', 'profile', 'reviews']) $('view-' + v).hidden = v !== next;
+    for (const v of ['home', 'game', 'orders', 'profile', 'reviews', 'pay']) $('view-' + v).hidden = v !== next;
     $('buybar').hidden = next !== 'game';
     $('navbar').hidden = next === 'game';
     $('toast').hidden = true;
@@ -1229,10 +1248,56 @@
     amount = digits ? +digits : 50000;
     renderAmount();
   };
+  // Окно «Важно»: сначала предупреждение о точной сумме, после «Понятно» открывается страница с реквизитами
+  function notice(sum, onOk) {
+    const back = el('div', 'modal'), box = el('div', 'card modal-box'), ok = el('button', 'btn btn-lime tap', T('Понятно', 'Tushunarli'));
+    ok.type = 'button';
+    ok.onclick = () => { back.remove(); onOk(); };
+    box.append(el('h2', '', T('Важно перед оплатой', 'To‘lovdan oldin muhim')),
+      el('p', '', T(`Переведите ровно ${money(sum)}: ни больше, ни меньше, до последней цифры.`, `Aynan ${money(sum)} o‘tkazing: ko‘p ham, kam ham emas, oxirgi raqamigacha.`)),
+      el('p', 'dim', T('Оплата проверяется по сумме. Если сумма будет другой, платёж может не засчитаться автоматически, и деньги придётся искать вручную.', 'To‘lov summa bo‘yicha tekshiriladi. Summa boshqacha bo‘lsa, to‘lov avtomatik hisobga olinmasligi va pulni qo‘lda qidirishga to‘g‘ri kelishi mumkin.')), ok);
+    back.append(box);
+    document.body.append(back);
+    ok.focus({ preventScroll: true });
+  }
+  function copyText(text) {
+    const done = () => toast(T('Скопировано', 'Nusxalandi'));
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(done, () => toast(text));
+    const ta = el('textarea');
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast(text); }
+    ta.remove();
+  }
+  function showRequisites(sum, onPaid) {
+    $('payTitle').textContent = T('Реквизиты для перевода', 'O‘tkazma rekvizitlari');
+    const [number, ...rest] = (me.card || '').split(' (');
+    const row = (label, value, copy) => {
+      const r = el('div', 'req-row'), b = el('b', '', value);
+      r.append(el('span', 'dim', label), b);
+      if (copy) { const c = el('button', 'link tap', T('Копировать', 'Nusxalash')); c.type = 'button'; c.onclick = () => copyText(copy); r.append(c); }
+      return r;
+    };
+    $('reqBox').replaceChildren(
+      ...(number ? [row(T('Номер карты', 'Karta raqami'), number, number.replace(/\s/g, ''))] : []),
+      row(T('Сумма перевода', 'O‘tkazma summasi'), money(sum), String(sum)),
+      el('p', 'req-warn', T('Переведите точную сумму, иначе платёж может не засчитаться.', 'Aniq summani o‘tkazing, aks holda to‘lov hisobga olinmasligi mumkin.')),
+      ...(rest.length ? [el('p', 'dim', '(' + rest.join(' ('))] : []),
+      el('p', 'dim', T('После перевода нажмите кнопку ниже и отправьте скриншот чека в чат бота.', 'O‘tkazmadan so‘ng pastdagi tugmani bosing va chek skrinshotini bot chatiga yuboring.')));
+    $('paidBtn').textContent = T('Я перевёл(а), отправить чек', 'O‘tkazdim, chekni yuborish');
+    $('paidBtn').onclick = onPaid;
+    $('payBack').onclick = () => show('home');
+    show('pay');
+  }
   $('topupGo').onclick = () => {
     if (!Number.isInteger(amount) || amount < MIN_TOPUP || amount > MAX_TOPUP) return;
-    if (inTelegram) tg.sendData(JSON.stringify({ action: 'topup', amount, lang: LANG }));
-    else { closeSheet(); toast(T('Демо: в Telegram бот пришлёт реквизиты для пополнения.', 'Demo: Telegramda bot rekvizitlarni yuboradi.')); }
+    const sum = amount;
+    closeSheet();
+    notice(sum, () => showRequisites(sum, () => {
+      if (inTelegram) tg.sendData(JSON.stringify({ action: 'topup', amount: sum, lang: LANG }));
+      else { show('home'); toast(T('Демо: в Telegram бот примет чек и пополнит баланс.', 'Demo: Telegramda bot chekni qabul qilib, balansni to‘ldiradi.')); }
+    }));
   };
 
   const promo = typeof raw.promo === 'string' ? raw.promo.trim() : '';

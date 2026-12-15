@@ -153,12 +153,15 @@
     };
     // Старт и «меню»: только магазин, помощь и язык
     const startButtons = id => { const T = tr(id); return [
-      [btn(T('🛍 Открыть магазин', '🛍 Do‘kon ochish'), 'openshop')],
-      [helpBtn(id)],
-      [btn(T('🌐 O‘zbekcha', '🌐 Русский'), 'lang')]
+      [btn(T('Открыть магазин', 'Do‘kon ochish'), 'openshop')],
+      [btn(T('Помощь', 'Yordam'), 'help')],
+      [btn(T('O‘zbekcha', 'Русский'), 'lang')]
     ]; };
-    const menu = id => ({ to: id, text: card(`🎮 ${esc(catalog.shopName)}`), buttons: startButtons(id) });
-    const welcome = id => menu(id);
+    const menu = (id, name) => {
+      const T = tr(id), who = name ? `, ${esc(oneLine(name, 32))}` : '';
+      return { to: id, text: T(`Добро пожаловать в LevelUp${who}!\n\nОткройте магазин или воспользуйтесь кнопками ниже.`, `LevelUp ga yana xush kelibsiz${who}!\n\nDo‘konni oching yoki quyidagi tugmalardan foydalaning.`), buttons: startButtons(id) };
+    };
+    const welcome = (id, name) => menu(id, name);
 
     const gameList = (id, prefix, title) => ({ to: id, text: card(title, tr(id)('Выберите игру 👇', 'O‘yinni tanlang 👇')), buttons: [
       ...grid(catalog.games.map(g => btn(g.title, `${prefix}:${g.id}`))), [back(langOf(id))]
@@ -171,6 +174,18 @@
     const maxPoints = (u, sum) => Math.min(u.points, Math.floor(sum * catalog.maxPointsShare));
 
     // Пока ждём чек, это напоминание заменяет любые другие разделы
+    // Перед реквизитами: важное предупреждение о точной сумме; реквизиты открываются после «Понятно»
+    const reqCache = new Map();
+    let skipGate = false; // пополнение из приложения: предупреждение и реквизиты уже показаны там
+    function gate(id, no, sum, msgs) {
+      if (skipGate) return msgs;
+      const T = tr(id);
+      reqCache.set(String(no), msgs[0]);
+      return [{ to: id, refresh: true, text: card(T('Важно перед оплатой', 'To‘lovdan oldin muhim'),
+        T(`Переведите <b>ровно ${cash(id, sum)}</b>: ни больше, ни меньше, до последней цифры.`, `Aynan <b>${cash(id, sum)}</b> o‘tkazing: ko‘p ham, kam ham emas, oxirgi raqamigacha.`),
+        T('Оплата проверяется по сумме. Если сумма будет другой, платёж может не засчитаться автоматически, и деньги придётся искать вручную.', 'To‘lov summa bo‘yicha tekshiriladi. Summa boshqacha bo‘lsa, to‘lov avtomatik hisobga olinmasligi va pulni qo‘lda qidirishga to‘g‘ri kelishi mumkin.')),
+        buttons: [[btn(T('Понятно, показать реквизиты', 'Tushunarli, rekvizitlarni ko‘rsatish'), `reqs:${no}`)], [btn(T('Отменить', 'Bekor qilish'), `cancel:${no}`)]] }];
+    }
     function pending(id, u) {
       const { no, topup } = u.step, T = tr(id);
       const rec = (topup ? db.topups : db.orders)[no];
@@ -325,7 +340,7 @@
     function startHelp(id, u) {
       const T = tr(id);
       u.ask = true;
-      return { to: id, text: card(T('🆘 Помощь', '🆘 Yordam'), T(`Напишите вопрос одним сообщением (до ${QUESTION_MAX} символов).`, `Savolingizni bitta xabarda yozing (${QUESTION_MAX} belgigacha).`)), buttons: [[btn(T('✖️ Отмена', '✖️ Bekor qilish'), 'hc')]] };
+      return { to: id, text: card(T('Помощь', 'Yordam'), T(`Напишите вопрос одним сообщением (до ${QUESTION_MAX} символов).`, `Savolingizni bitta xabarda yozing (${QUESTION_MAX} belgigacha).`)), buttons: [[btn(T('Отмена', 'Bekor qilish'), 'hc')]] };
     }
     const afterHelp = (id, u) => (u.step && u.step.name === 'receipt' ? pending(id, u) : menu(id));
 
@@ -394,7 +409,7 @@
         ];
       }
       u.step = { name: 'receipt', no };
-      return [{ to: id, refresh: true, text: card(orderTitle, head, `💰 ${T('К оплате', 'To‘lov summasi')}: <b>${cash(id, pay)}</b>\n💳 ${T('Карта', 'Karta')}: <code>${esc(catalog.payCard)}</code>`, steps(lang, 'new'), T('📎 После перевода пришлите скриншот чека.', '📎 O‘tkazmadan so‘ng chek skrinshotini yuboring.')), buttons: [[btn(T('✖️ Отменить заказ', '✖️ Buyurtmani bekor qilish'), `cancel:${no}`)]] }];
+      return gate(id, no, pay, [{ to: id, refresh: true, text: card(orderTitle, head, `💰 ${T('К оплате', 'To‘lov summasi')}: <b>${cash(id, pay)}</b>\n💳 ${T('Карта', 'Karta')}: <code>${esc(catalog.payCard)}</code>`, steps(lang, 'new'), T('📎 После перевода пришлите скриншот чека.', '📎 O‘tkazmadan so‘ng chek skrinshotini yuboring.')), buttons: [[btn(T('✖️ Отменить заказ', '✖️ Buyurtmani bekor qilish'), `cancel:${no}`)]] }]);
     }
 
     function createTopup(id, u, amount) {
@@ -404,7 +419,7 @@
       db.topups[no] = { no, userId: id, amount, status: 'new' };
       u.topups.push(no);
       u.step = { name: 'receipt', no, topup: true };
-      return [{ to: id, refresh: true, text: card(T(`➕ Пополнение №${no}`, `➕ To‘ldirish №${no}`), `💰 ${T('Переведите', 'O‘tkazing')}: <b>${cash(id, amount)}</b>\n💳 ${T('Карта', 'Karta')}: <code>${esc(catalog.payCard)}</code>`, steps(lang, 'new', true), T('📎 После перевода пришлите скриншот чека.', '📎 O‘tkazmadan so‘ng chek skrinshotini yuboring.')), buttons: [[btn(T('✖️ Отменить пополнение', '✖️ To‘ldirishni bekor qilish'), `cancel:${no}`)]] }];
+      return gate(id, no, amount, [{ to: id, refresh: true, text: card(T(`➕ Пополнение №${no}`, `➕ To‘ldirish №${no}`), `💰 ${T('Переведите', 'O‘tkazing')}: <b>${cash(id, amount)}</b>\n💳 ${T('Карта', 'Karta')}: <code>${esc(catalog.payCard)}</code>`, steps(lang, 'new', true), T('📎 После перевода пришлите скриншот чека.', '📎 O‘tkazmadan so‘ng chek skrinshotini yuboring.')), buttons: [[btn(T('✖️ Отменить пополнение', '✖️ To‘ldirishni bekor qilish'), `cancel:${no}`)]] }]);
     }
 
     // Возвращает то, что было списано при оформлении. Вызывать только при смене статуса.
@@ -569,6 +584,10 @@
         u.replyTo = a;
         return [{ to: id, text: `✍️ Напишите ответ клиенту <code>${a}</code>. Следующее сообщение уйдёт ему.`, buttons: [[btn('✖️ Отмена', 'rc')]] }];
       }
+      if (cmd === 'reqs') {
+        const shown = reqCache.get(String(a));
+        return [shown || (u.step && u.step.name === 'receipt' ? pending(id, u) : menu(id))];
+      }
       if (cmd === 'openshop') return [menu(id)];
       if (cmd === 'lang') {
         u.lang = u.lang === 'uz' ? 'ru' : 'uz';
@@ -677,9 +696,9 @@
       if (command === '/start') {
         const promo = arg && arg.startsWith('promo_') ? [attachPromo(id, u, arg.slice(6)).msg] : [];
         if (arg && /^ref_\d+$/.test(arg) && arg.slice(4) !== id && !u.ref && !u.bought) u.ref = arg.slice(4);
-        if (u.step && u.step.name === 'receipt') return [welcome(id), pending(id, u), ...promo];
+        if (u.step && u.step.name === 'receipt') return [welcome(id, name), pending(id, u), ...promo];
         u.step = null;
-        return [welcome(id), ...promo];
+        return [welcome(id, name), ...promo];
       }
       if (command === '/menu') return [fullMenu(id)];
       if (command === '/lang' || command === '/uz' || command === '/ru') {
@@ -754,7 +773,10 @@
         return [Object.assign(msg, { refresh: ok })];
       }
       if (waiting()) return [pending(id, u)];
-      if (d.action !== undefined) return d.action === 'topup' && validAmount(d.amount) ? createTopup(id, u, d.amount) : bad();
+      if (d.action !== undefined) {
+        if (d.action === 'topup' && validAmount(d.amount)) { skipGate = true; try { return createTopup(id, u, d.amount); } finally { skipGate = false; } }
+        return bad();
+      }
       const g = game(d.game);
       if (!g || !Array.isArray(d.items) || !d.items.length || d.items.length > g.packs.length) return bad();
       if (d.pay !== undefined && d.pay !== 'card' && d.pay !== 'balance') return bad();
@@ -806,7 +828,7 @@
       const sold = {}, doneAll = Object.values(db.orders).filter(o => o.status === 'done');
       doneAll.forEach(o => { sold[o.gameId] = (sold[o.gameId] || 0) + 1; });
       const pop = doneAll.length >= 5 ? Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g]) => g).filter(game) : [];
-      return { lang: u.lang, points: u.points, spent: u.spent, balance: u.balance, orders, topups, rating: rating(), reviews, pop, ref: opts.botName ? `https://t.me/${opts.botName}?start=ref_${id}` : '', players, deal: d ? [d.gameId, d.packIndex, d.price, d.until] : null, promo: u.promo || '' };
+      return { lang: u.lang, points: u.points, spent: u.spent, balance: u.balance, orders, topups, rating: rating(), reviews, pop, card: catalog.payCard, ref: opts.botName ? `https://t.me/${opts.botName}?start=ref_${id}` : '', players, deal: d ? [d.gameId, d.packIndex, d.price, d.until] : null, promo: u.promo || '' };
     }
 
     return { handle, snapshot, lang: id => langOf(String(id)), db };
