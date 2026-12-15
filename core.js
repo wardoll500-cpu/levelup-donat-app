@@ -802,7 +802,11 @@
       const reviews = lastReviews().map(r => [r.name, r.stars, r.text, r.gameId]);
       const d = activeDeal();
       const players = u.players.filter(([g]) => game(g));
-      return { lang: u.lang, points: u.points, spent: u.spent, balance: u.balance, orders, topups, rating: rating(), reviews, ref: opts.botName ? `https://t.me/${opts.botName}?start=ref_${id}` : '', players, deal: d ? [d.gameId, d.packIndex, d.price, d.until] : null, promo: u.promo || '' };
+      // Популярное: игры по числу выполненных заказов, только когда набралась статистика
+      const sold = {}, doneAll = Object.values(db.orders).filter(o => o.status === 'done');
+      doneAll.forEach(o => { sold[o.gameId] = (sold[o.gameId] || 0) + 1; });
+      const pop = doneAll.length >= 5 ? Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g]) => g).filter(game) : [];
+      return { lang: u.lang, points: u.points, spent: u.spent, balance: u.balance, orders, topups, rating: rating(), reviews, pop, ref: opts.botName ? `https://t.me/${opts.botName}?start=ref_${id}` : '', players, deal: d ? [d.gameId, d.packIndex, d.price, d.until] : null, promo: u.promo || '' };
     }
 
     return { handle, snapshot, lang: id => langOf(String(id)), db };

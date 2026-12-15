@@ -319,6 +319,13 @@
   .half-top .badge .ic { width:17px; height:17px; }
   .duo .bar { width:100%; }
   /* Справка */
+  .qrow { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .qrow::-webkit-scrollbar { display:none; }
+  .qcard { flex:0 0 150px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px; border-radius:18px; background:linear-gradient(180deg,#221a36,#171124); border:1px solid rgba(255,255,255,.08); text-align:left; min-width:0; }
+  .qcard .mini { width:44px; height:44px; border-radius:12px; margin-bottom:4px; }
+  .qcard b { font-size:13px; font-weight:700; }
+  .qcard .dim { font-size:11px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .qcard .price { margin-top:2px; color:var(--lime); font-weight:700; font-size:13px; }
   .info { padding:6px 16px; }
   .topic, .faq { border-bottom:1px solid var(--line); }
   .topic > summary { min-height:52px; display:flex; align-items:center; font-weight:700; font-size:14px; cursor:pointer; }
@@ -356,6 +363,7 @@
       <button type="button" class="btn btn-lime tap" id="topupBtn" data-icon="plus">Пополнить</button>
     </section>
     <div class="card level duo"><button type="button" class="half tap" id="reviewsHalf"></button><button type="button" class="half tap" id="rank"></button></div>
+    <div id="quick"></div>
     <input type="search" id="search" class="search" autocomplete="off">
     <div class="seg cats" id="cats"><button type="button" class="tap" data-cat="game" aria-pressed="true"></button><button type="button" class="tap" data-cat="sub" aria-pressed="false"></button></div>
     <div class="grid" id="games"></div>
@@ -520,6 +528,7 @@
   const me = {
     points: num(raw.points), spent: num(raw.spent), balance: num(raw.balance),
     orders: rows(raw.orders), topups: rows(raw.topups), players: rows(raw.players),
+    pop: Array.isArray(raw.pop) ? raw.pop.filter(x => typeof x === 'string').slice(0, 4) : [],
     rating: Array.isArray(raw.rating) ? [num(raw.rating[0]), num(raw.rating[1])] : [0, 0],
     reviews: rows(raw.reviews).filter(r => num(r[1]) >= 1),
     ref: typeof raw.ref === 'string' ? raw.ref : ''
@@ -1141,6 +1150,38 @@
   $('reviewsTitle').textContent = T('Отзывы', 'Fikrlar');
   $('reviewsBack').onclick = () => show('home');
   $('reviewsHalf').onclick = () => show('reviews');
+  // Быстрые блоки: «Купить снова» (ваши прошлые заказы) и «Популярное» (по числу выполненных заказов)
+  {
+    const quick = $('quick'), seen = new Set(), again = [];
+    const past = [...me.orders].sort((a, b) => (b[7] || 0) - (a[7] || 0));
+    for (const [, gameId, , , status, target, bought] of past) {
+      const g = findGame(gameId), list = orderSet(g, bought);
+      if (!g || !list || status === 'rejected' || status === 'cancelled' || seen.has(gameId) || again.length >= 4) continue;
+      seen.add(gameId);
+      const label = list.map(([i, n]) => `${n > 1 ? n + ' × ' : ''}${packName(g, i)}`).join(', ');
+      const total = list.reduce((s, [i, n]) => s + packsOf(g)[i][1] * n, 0);
+      const b = el('button', 'qcard tap');
+      b.type = 'button';
+      b.append(art(g, 'mini'), el('b', '', name(g)), el('span', 'dim', label), el('span', 'price', money(total)));
+      b.onclick = () => repeatOrder(g, target, list);
+      again.push(b);
+    }
+    const row = (title, items) => {
+      const sec = el('div', 'sec'), box = el('div', 'qrow');
+      sec.append(el('h2', '', title));
+      box.append(...items);
+      quick.append(sec, box);
+    };
+    if (again.length) row(T('Купить снова', 'Yana sotib olish'), again);
+    const pops = me.pop.map(findGame).filter(Boolean).map(g => {
+      const b = el('button', 'qcard tap');
+      b.type = 'button';
+      b.append(art(g, 'mini'), el('b', '', name(g)), el('span', 'price', T(`от ${money(minPrice(g))}`, `${money(minPrice(g))} dan`)));
+      b.onclick = () => openGame(g);
+      return b;
+    });
+    if (pops.length) row(T('Популярное', 'Mashhur'), pops);
+  }
   // Справка внизу главной
   $('infoTitle').textContent = T('Информация', 'Ma’lumot');
   const P = (...t) => t.map(x => el('p', '', x));
