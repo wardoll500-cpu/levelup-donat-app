@@ -363,7 +363,6 @@
       <button type="button" class="btn btn-lime tap" id="topupBtn" data-icon="plus">Пополнить</button>
     </section>
     <div class="card level duo"><button type="button" class="half tap" id="reviewsHalf"></button><button type="button" class="half tap" id="rank"></button></div>
-    <div id="quick"></div>
     <input type="search" id="search" class="search" autocomplete="off">
     <div class="seg cats" id="cats"><button type="button" class="tap" data-cat="game" aria-pressed="true"></button><button type="button" class="tap" data-cat="sub" aria-pressed="false"></button></div>
     <div class="grid" id="games"></div>
@@ -1150,38 +1149,6 @@
   $('reviewsTitle').textContent = T('Отзывы', 'Fikrlar');
   $('reviewsBack').onclick = () => show('home');
   $('reviewsHalf').onclick = () => show('reviews');
-  // Быстрые блоки: «Купить снова» (ваши прошлые заказы) и «Популярное» (по числу выполненных заказов)
-  {
-    const quick = $('quick'), seen = new Set(), again = [];
-    const past = [...me.orders].sort((a, b) => (b[7] || 0) - (a[7] || 0));
-    for (const [, gameId, , , status, target, bought] of past) {
-      const g = findGame(gameId), list = orderSet(g, bought);
-      if (!g || !list || status === 'rejected' || status === 'cancelled' || seen.has(gameId) || again.length >= 4) continue;
-      seen.add(gameId);
-      const label = list.map(([i, n]) => `${n > 1 ? n + ' × ' : ''}${packName(g, i)}`).join(', ');
-      const total = list.reduce((s, [i, n]) => s + packsOf(g)[i][1] * n, 0);
-      const b = el('button', 'qcard tap');
-      b.type = 'button';
-      b.append(art(g, 'mini'), el('b', '', name(g)), el('span', 'dim', label), el('span', 'price', money(total)));
-      b.onclick = () => repeatOrder(g, target, list);
-      again.push(b);
-    }
-    const row = (title, items) => {
-      const sec = el('div', 'sec'), box = el('div', 'qrow');
-      sec.append(el('h2', '', title));
-      box.append(...items);
-      quick.append(sec, box);
-    };
-    if (again.length) row(T('Купить снова', 'Yana sotib olish'), again);
-    const pops = me.pop.map(findGame).filter(Boolean).map(g => {
-      const b = el('button', 'qcard tap');
-      b.type = 'button';
-      b.append(art(g, 'mini'), el('b', '', name(g)), el('span', 'price', T(`от ${money(minPrice(g))}`, `${money(minPrice(g))} dan`)));
-      b.onclick = () => openGame(g);
-      return b;
-    });
-    if (pops.length) row(T('Популярное', 'Mashhur'), pops);
-  }
   // Справка внизу главной
   $('infoTitle').textContent = T('Информация', 'Ma’lumot');
   const P = (...t) => t.map(x => el('p', '', x));
