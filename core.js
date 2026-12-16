@@ -56,7 +56,7 @@
     if (type === 'idzone') return /^\d{5,12}[ ()]+\d{3,6}\)?$/.test(s);
     if (type === 'code') return true; // код: получателя указывать не нужно
     if (type === 'id') return /^[A-Za-z0-9 ()#_.\-]{3,40}$/.test(s);
-    if (type === 'login') return /^[A-Za-z0-9_.@-]{3,64}$/.test(s);
+    if (type === 'login') return /^[A-Za-z0-9_-]{3,64}$/.test(s); // как требует YuPay
     if (type === 'tag') return /^#[0289PYLQGRJCUV]{3,12}$/i.test(s);
     if (type === 'nick') return /^[A-Za-z0-9_]{3,20}$/.test(s);
     return /^@[A-Za-z0-9_]{5,32}$/.test(s);

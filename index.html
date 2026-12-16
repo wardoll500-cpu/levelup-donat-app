@@ -425,6 +425,7 @@
 
     <div class="step"><i>1</i><h2>Данные получателя</h2></div>
     <div class="card">
+      <p class="card" id="codeNote" style="font-size:13px;line-height:1.5" hidden></p>
       <div class="fields" id="fields">
         <label><span id="idLabel"></span><input type="text" class="input" id="target" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label id="zoneBox">Zone ID<input type="text" class="input" id="zone" inputmode="numeric" autocomplete="off" placeholder="1234"></label>
@@ -540,8 +541,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js"></script>
-<script src="core.js"></script>
+<script src="catalog.js?v=1797446880"></script>
+<script src="core.js?v=1797446880"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -823,8 +824,9 @@
     $('target').inputMode = g.idType === 'digits' || g.idType === 'idzone' ? 'numeric' : 'text';
     $('zoneBox').hidden = g.idType !== 'idzone';
     $('fields').hidden = g.idType === 'code';
-    if (g.idType === 'id') { $('idLabel').textContent = T('ID игрока (и сервер, если есть)', 'O‘yinchi ID (server bo‘lsa, u ham)'); $('target').placeholder = 'ID'; $('target').inputMode = 'text'; }
-    if (g.idType === 'code') $('hint').textContent = T('ID не нужен: код придёт в чат бота. Карты и подписки работают только в своём регионе.', 'ID kerak emas: kod bot chatiga keladi. Kartalar va obunalar faqat o‘z mintaqasida ishlaydi.');
+    $('codeNote').hidden = g.idType !== 'code';
+    $('codeNote').textContent = T('Ник, телефон и пароль вводить не нужно. После оплаты вы получите код в чат бота и активируете его в своём аккаунте сами. Код работает только в своём регионе.', 'Nik, telefon va parol kiritish shart emas. To‘lovdan so‘ng kod bot chatiga keladi, uni o‘z akkauntingizda o‘zingiz faollashtirasiz. Kod faqat o‘z mintaqasida ishlaydi.');
+    if (g.idType === 'id') { $('idLabel').textContent = T('ID игрока (виден в профиле игры)', 'O‘yinchi ID (o‘yin profilida ko‘rinadi)'); $('target').placeholder = 'ID'; $('target').inputMode = 'text'; }
     if (g.idType === 'login') { $('idLabel').textContent = T('Логин Steam (не пароль)', 'Steam logini (parol emas)'); $('target').placeholder = 'login'; $('target').inputMode = 'text'; }
     $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
     $('range').value = 100000;
