@@ -1288,6 +1288,11 @@
     s.append(p);
     return s;
   }
+  // Отправить данные боту можно только из магазина, открытого кнопкой на клавиатуре
+  function sendToBot(data) {
+    if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) return toast(T('Откройте магазин кнопкой на клавиатуре внизу чата и повторите.', 'Do‘konni chat pastidagi klaviatura tugmasi orqali oching va qaytaring.'));
+    tg.sendData(data);
+  }
   function copyText(text) {
     const done = () => toast(T('Скопировано', 'Nusxalandi'));
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(done, () => toast(text));
@@ -1298,7 +1303,7 @@
     try { document.execCommand('copy'); done(); } catch (e) { toast(text); }
     ta.remove();
   }
-  function showRequisites(sum, onPaid) {
+  function showRequisites(sum, onPaid, from = 'home') {
     $('payTitle').textContent = T('Реквизиты для перевода', 'O‘tkazma rekvizitlari');
     const [number, ...rest] = (me.card || '').split(' (');
     const row = (label, value, copy) => {
@@ -1327,7 +1332,7 @@
     mid.append(chip, wave);
     const bottom = el('div', 'bc-bottom');
     const holder = el('div'), tag = el('div');
-    holder.append(el('small', '', T('Получатель', 'Qabul qiluvchi')), el('b', '', 'LEVELUP DONAT'));
+    holder.append(el('small', '', T('Получатель', 'Qabul qiluvchi')), el('b', '', rest.join(' (').replace(/\)$/, '') || 'LEVELUP DONAT'));
     tag.append(el('small', '', T('Нажмите на номер, чтобы скопировать', 'Nusxalash uchun raqamni bosing')));
     bottom.append(holder);
     bank.append(shine, top, mid, digits, bottom, tag);
@@ -1346,19 +1351,20 @@
       bank,
       row(T('Сумма перевода', 'O‘tkazma summasi'), money(sum), String(sum)),
       el('p', 'req-warn', T('Переведите точную сумму, иначе платёж может не засчитаться.', 'Aniq summani o‘tkazing, aks holda to‘lov hisobga olinmasligi mumkin.')),
-      ...(rest.length ? [el('p', 'dim', '(' + rest.join(' ('))] : []),
       el('p', 'dim', T('После перевода нажмите кнопку ниже и отправьте скриншот чека в чат бота.', 'O‘tkazmadan so‘ng pastdagi tugmani bosing va chek skrinshotini bot chatiga yuboring.')));
     $('paidBtn').textContent = T('Я перевёл(а), отправить чек', 'O‘tkazdim, chekni yuborish');
     $('paidBtn').onclick = onPaid;
-    $('payBack').onclick = () => show('home');
+    $('payBack').onclick = () => show(from);
     show('pay');
   }
   $('topupGo').onclick = () => {
     if (!Number.isInteger(amount) || amount < MIN_TOPUP || amount > MAX_TOPUP) return;
     const sum = amount;
     closeSheet();
+    const request = () => sendToBot(JSON.stringify({ action: 'topup', amount: sum, lang: LANG }));
+    if (!me.card && inTelegram) { request(); return; } // реквизитов нет в приложении — их пришлёт бот
     notice(sum, () => showRequisites(sum, () => {
-      if (inTelegram) tg.sendData(JSON.stringify({ action: 'topup', amount: sum, lang: LANG }));
+      if (inTelegram) request();
       else { show('home'); toast(T('Демо: в Telegram бот примет чек и пополнит баланс.', 'Demo: Telegramda bot chekni qabul qilib, balansni to‘ldiradi.')); }
     }));
   };
@@ -1373,11 +1379,11 @@
   $('promoGo').onclick = () => {
     const code = $('promo').value.trim();
     if (!code) return;
-    if (inTelegram) tg.sendData(JSON.stringify({ action: 'promo', code, lang: LANG }));
+    if (inTelegram) sendToBot(JSON.stringify({ action: 'promo', code, lang: LANG }));
     else toast(T('Демо: в Telegram бот проверит промокод.', 'Demo: Telegramda bot promokodni tekshiradi.'));
   };
   $('help').onclick = () => {
-    if (inTelegram) tg.sendData(JSON.stringify({ action: 'support', lang: LANG }));
+    if (inTelegram) sendToBot(JSON.stringify({ action: 'support', lang: LANG }));
     else toast(T('Демо: в Telegram бот попросит написать вопрос в чате.', 'Demo: Telegramda bot savolingizni chatga yozishni so‘raydi.'));
   };
 
@@ -1403,8 +1409,19 @@
     const list = items();
     if (!list.length) return;
     const gift = $('gift').checked;
-    const data = JSON.stringify({ game: game.id, items: list, target, gift, note: gift ? $('note').value.trim() : '', pay: payMethod(total(list)), lang: LANG });
-    if (inTelegram) tg.sendData(data);
+    const pay = payMethod(total(list));
+    const order = { game: game.id, items: list, target, gift, note: gift ? $('note').value.trim() : '', pay, lang: LANG };
+    if (pay === 'card' && me.card) {
+      // Картой: сразу предупреждение и реквизиты; баллы списываются так же, как посчитает бот
+      const sum = total(list), due = sum - Math.min(me.points, Math.floor(sum * CATALOG.maxPointsShare));
+      notice(due, () => showRequisites(due, () => {
+        if (inTelegram) sendToBot(JSON.stringify({ ...order, direct: true, expect: due }));
+        else toast(T('Демо: в Telegram бот примет чек по заказу.', 'Demo: Telegramda bot buyurtma bo‘yicha chekni qabul qiladi.'));
+      }, 'game'));
+      return;
+    }
+    const data = JSON.stringify(order);
+    if (inTelegram) sendToBot(data);
     else toast(T('Демо: в Telegram заказ уйдёт боту на подтверждение.', 'Demo: Telegramda buyurtma botga tasdiqlash uchun yuboriladi.'));
   };
 

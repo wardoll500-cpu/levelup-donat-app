@@ -376,7 +376,7 @@
       return { to: adminId, fileId, text: card(`🔔 АДМИН: заказ №${o.no}`,
         `<b>${esc(g.title)}</b>: ${what(adminId, g, o.items)}\n👤 Получатель: <code>${esc(o.target)}</code>`,
         paid ? `👛 Оплачен с баланса: <b>${money(o.pay)}</b>` : `💰 Должно прийти: <b>${money(o.pay)}</b>\n⚠️ Проверьте поступление в банке, скриншот легко подделать.`),
-        buttons: [...(g.idType === 'code' ? [[btn('✍️ Отправить код клиенту', `reply:${o.userId}`)]] : []), [btn(paid ? '✅ Выдал' : '✅ Оплата есть, выдал', `adm:ok:${o.no}`), btn('❌ Отклонить', `adm:no:${o.no}`)]] };
+        buttons: [...(g.idType === 'code' ? [[btn('✍️ Отправить код клиенту', `reply:${o.userId}`)]] : []), ...(paid ? [] : [[btn('⚡ Деньги пришли, выдать авто', `adm:auto:${o.no}`)]]), [btn(paid ? '✅ Выдал' : '✅ Оплата есть, выдал', `adm:ok:${o.no}`), btn('❌ Отклонить', `adm:no:${o.no}`)]] };
     }
 
     function createOrder(id, u, usePoints, method) {
@@ -471,10 +471,16 @@
     function adminAction(id, action, no) {
       if (id !== adminId) return [{ to: id, text: 'Нет доступа.' }];
       if (action === 'tok' || action === 'tno') return adminTopup(id, action, no);
-      if (action !== 'ok' && action !== 'no') return [{ to: id, text: 'Неизвестное действие.' }];
+      if (action !== 'ok' && action !== 'no' && action !== 'auto') return [{ to: id, text: 'Неизвестное действие.' }];
       const o = db.orders[no];
       if (!o || o.status !== 'check') return [{ to: id, text: `Заказ №${esc(no)} уже обработан или не найден.` }];
       const u = user(o.userId), g = game(o.gameId), paid = o.method === 'balance';
+      if (o.auto && o.auto.state === 'running') return [{ to: id, text: `Заказ №${esc(no)} сейчас выдаётся автоматически, подождите.` }];
+      if (action === 'auto') {
+        if (o.auto) return [{ to: id, text: `По заказу №${esc(no)} автовыдача уже пробовалась, выдайте вручную.` }];
+        o.paidOk = true;
+        return [{ to: id, text: `Заказ №${no}: оплата отмечена. Если товар подключён к YuPay, он выдастся сам; если нет — выдайте вручную и нажмите кнопку выдачи.` }];
+      }
       const c = o.userId, T = tr(c), lang = langOf(c);
       if (action === 'no') {
         o.status = 'rejected';
@@ -791,6 +797,19 @@
       if (!validTarget(g.idType, target)) return bad();
       const gift = d.gift === true;
       u.step = { name: 'confirm', gameId: g.id, items: d.items.map(([i, n]) => item(packsNow(g)[i], n)), target, gift, note: gift ? String(d.note || '').slice(0, 200) : '', pay: d.pay };
+      if (d.direct === true && d.pay === 'card') {
+        // Оплата картой из приложения: предупреждение и реквизиты уже показаны там, баллы списаны в той же сумме
+        skipGate = true;
+        try {
+          const out = createOrder(id, u, true, 'card'), o = db.orders[db.seq];
+          if (o && o.userId === id && d.expect !== o.pay) {
+            const T = tr(id);
+            out.push({ to: id, text: T(`⚠️ Цена изменилась: по заказу №${o.no} нужно ${cash(id, o.pay)}. Если вы перевели другую сумму, напишите в поддержку.`, `⚠️ Narx o‘zgardi: №${o.no} buyurtma bo‘yicha ${cash(id, o.pay)} kerak. Boshqa summa o‘tkazgan bo‘lsangiz, yordam xizmatiga yozing.`) });
+            out.push({ to: adminId, text: `⚠️ Заказ №${o.no}: клиенту в приложении показали ${money(d.expect || 0)}, а цена ${money(o.pay)}. Проверьте сумму перевода.` });
+          }
+          return out;
+        } finally { skipGate = false; }
+      }
       return [summary(id, u)];
     }
 
