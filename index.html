@@ -1305,7 +1305,7 @@
   }
   function showRequisites(sum, onPaid, from = 'home') {
     $('payTitle').textContent = T('Реквизиты для перевода', 'O‘tkazma rekvizitlari');
-    const [number, ...rest] = (me.card || '').split(' (');
+    const [number] = (me.card || '').split(' ('); // только номер, без имени
     const row = (label, value, copy) => {
       const r = el('div', 'req-row'), b = el('b', '', value);
       r.append(el('span', 'dim', label), b);
@@ -1330,12 +1330,9 @@
     top.append(el('span', 'bc-name', 'LEVEL UP'));
     const mid = el('div', 'bc-mid');
     mid.append(chip, wave);
-    const bottom = el('div', 'bc-bottom');
-    const holder = el('div'), tag = el('div');
-    holder.append(el('small', '', T('Получатель', 'Qabul qiluvchi')), el('b', '', rest.join(' (').replace(/\)$/, '') || 'LEVELUP DONAT'));
+    const tag = el('div');
     tag.append(el('small', '', T('Нажмите на номер, чтобы скопировать', 'Nusxalash uchun raqamni bosing')));
-    bottom.append(holder);
-    bank.append(shine, top, mid, digits, bottom, tag);
+    bank.append(shine, top, mid, digits, tag);
     const tilt = e => {
       const r = bank.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       bank.style.transform = `perspective(700px) rotateY(${(x * 24).toFixed(1)}deg) rotateX(${(-y * 18).toFixed(1)}deg)`;
