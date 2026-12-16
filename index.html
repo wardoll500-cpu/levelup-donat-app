@@ -334,6 +334,8 @@
   .bc-wave { width:28px; height:28px; fill:none; stroke:rgba(255,255,255,.8); stroke-width:1.8; stroke-linecap:round; }
   .bc-copy { width:20px; height:20px; flex:none; fill:none; stroke:#fff; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
   .bc-number { align-self:stretch; display:flex; align-items:center; gap:10px; padding:9px 12px; border:1.5px solid rgba(255,255,255,.6); border-radius:12px; background:rgba(255,255,255,.08); font-size:17px; font-weight:700; letter-spacing:1.5px; text-align:left; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 12px rgba(255,255,255,.18); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bc-tag { display:flex; align-items:center; gap:10px; }
+  .bankcard .bc-tag img { width:auto; height:17px; flex:none; }
   .bc-bottom small { display:block; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.65); }
   .bc-bottom b { font-size:13px; letter-spacing:1.5px; }
   .bankcard > div:last-child { font-size:10px; color:rgba(255,255,255,.55); }
@@ -541,8 +543,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797446907"></script>
-<script src="core.js?v=1797446907"></script>
+<script src="catalog.js?v=1797447280"></script>
+<script src="core.js?v=1797447280"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1335,6 +1337,13 @@
     mid.append(chip, wave);
     const tag = el('div');
     tag.append(el('small', '', T('Нажмите на номер, чтобы скопировать', 'Nusxalash uchun raqamni bosing')));
+    tag.className = 'bc-tag';
+    if (grouped.startsWith('9860')) { // значок платёжной системы только для карт Humo
+      const logo = el('img');
+      logo.src = 'img/humo.png';
+      logo.alt = 'Humo';
+      tag.prepend(logo);
+    }
     bank.append(shine, top, mid, digits, tag);
     const tilt = e => {
       const r = bank.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
