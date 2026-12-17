@@ -373,6 +373,55 @@
   .why .tick { position:relative; margin-top:10px; padding-left:24px; font-size:13px; color:var(--dim); line-height:1.5; }
   .why .tick::before { content:'✓'; position:absolute; left:0; color:var(--lime); font-weight:800; }
   .topic-btn { width:100%; min-height:52px; text-align:left; font-weight:700; font-size:14px; color:var(--lime); }
+  /* ===== Сайт (открыт в обычном браузере): широкий макет и плавные анимации. В боте не действует ===== */
+  body.web #app { max-width:1120px; padding:0 20px 60px; }
+  body.web.buying #app { padding-bottom:140px; }
+  .webnav { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:28px; margin:0 -20px 18px; padding:14px 20px; background:rgba(16,10,28,.72); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.08); }
+  .webnav .head { margin:0; flex:none; }
+  .webnav .head .lang { display:none; }
+  .webnav nav.links { display:none; gap:22px; margin:0 auto; }
+  .webnav nav.links button { white-space:nowrap; background:none; border:0; color:#cfc6e6; font-weight:700; font-size:14px; padding:6px 0; border-bottom:2px solid transparent; transition:color .2s, border-color .2s; }
+  .webnav nav.links button:hover { color:#fff; border-color:var(--lime); }
+  .webnav > .lang { margin-left:auto; }
+  body.web .hero { min-height:250px; padding:30px 22px; border-radius:30px; background-size:180% 180%; animation:webflow 12s ease-in-out infinite alternate; }
+  body.web .hero h1 { font-size:clamp(27px,5.2vw,54px); line-height:1.08; }
+  body.web .hero p { font-size:clamp(13px,1.6vw,17px); max-width:420px; }
+  .hero .cta { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .hero .cta button { position:relative; z-index:1; min-height:46px; padding:0 22px; border-radius:99px; font-weight:800; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; transition:transform .25s var(--ease), box-shadow .25s; }
+  .hero .cta button:first-child { background:var(--lime); border-color:var(--lime); color:#14101f; }
+  .hero .cta button:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.35); }
+  .webstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 6px; }
+  .webstats div, .webhow article { background:linear-gradient(180deg,#221a36,#171124); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:16px; transition:transform .3s var(--ease), border-color .3s; }
+  .webstats b { display:block; font-size:clamp(18px,3vw,30px); color:var(--lime); }
+  .webstats span { font-size:12px; color:var(--dim); }
+  .webhow { display:grid; gap:12px; }
+  .webhow i { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--lime); color:#14101f; font-style:normal; font-weight:900; margin-bottom:12px; }
+  .webhow p { font-size:13px; color:var(--dim); margin-top:6px; }
+  .webhow article:hover, .webstats div:hover { transform:translateY(-4px); border-color:rgba(200,245,81,.45); }
+  .webh { margin:34px 0 14px; font-size:clamp(20px,3vw,28px); }
+  body.web .tile { transition:transform .35s var(--ease), box-shadow .35s, border-color .35s; }
+  body.web .tile:hover { transform:translateY(-8px); border-color:rgba(200,245,81,.55); box-shadow:0 22px 40px rgba(91,52,190,.4); }
+  body.web .tile img { transition:transform .5s var(--ease); }
+  body.web .tile:hover img { transform:scale(1.05); }
+  .webfoot { margin-top:40px; padding:24px 0 0; border-top:1px solid rgba(255,255,255,.08); text-align:center; color:var(--dim); font-size:12px; }
+  .reveal { opacity:0; transform:translateY(22px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  .reveal.shown { opacity:1; transform:none; }
+  body.web .dock { max-width:520px; }
+  @keyframes webflow { from { background-position:0% 0% } to { background-position:100% 100% } }
+  @media (max-width:719px) { body.web .hero h1, body.web .hero p { max-width:100%; } body.web .fan { top:auto; bottom:18px; margin:0; } .hero .cta { flex-direction:column; align-items:flex-start; } }
+  @media (min-width:720px) {
+    .webnav nav.links { display:flex; }
+    body.web .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+    body.web .hero { min-height:340px; padding:48px 52px; }
+    body.web .fan { right:90px; width:250px; height:250px; margin-top:-125px; }
+    body.web .fan img, body.web .fan .mono { width:140px; height:140px; border-radius:30px; animation:webfloat 6s ease-in-out infinite alternate; }
+    body.web .fan > :nth-child(2) { animation-delay:-2s; } body.web .fan > :nth-child(3) { animation-delay:-4s; }
+    .webhow { grid-template-columns:repeat(3,1fr); }
+    body.web #view-game, body.web #view-reviews { max-width:760px; margin:0 auto; }
+  }
+  @media (min-width:1000px) { body.web #games { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+  @keyframes webfloat { from { translate:0 -8px } to { translate:0 10px } }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } body.web .hero, body.web .fan img { animation:none; } }
 </style>
 </head>
 <body><noscript><h1>Donat O‘zbekistonda: PUBG UC, Free Fire, Mobile Legends, Stars | LevelUp</h1><p>O‘yin va servislarni so‘mda to‘ldirish: PUBG Mobile UC, Free Fire va Mobile Legends olmoslari, Telegram Stars, Steam. Buyurtma va to‘lov LevelUp Telegram botida.</p><ul><li>🔫 PUBG Mobile: 60 UC — 14100 so‘m, 325 UC — 62000 so‘m, 660 UC — 122600 so‘m, 1800 UC — 303200 so‘m, 3850 UC — 594700 so‘m, 8100 UC — 1168600 so‘m, Prime (1 Month) — 14200 so‘m, Prime (6 Months) — 75200 so‘m, Prime (12 Months) — 147000 so‘m, Prime Plus (1 Month) — 122800 so‘m, Prime Plus (6 Months) — 709100 so‘m, Prime Plus (12 Months) — 1416900 so‘m, First Purchase Pack — 14300 so‘m, Weekly Deal Pack 1 — 14400 so‘m, Upgradable Firearm Materials Pack — 38900 so‘m, Weekly Mythic Emblem Value Pack — 38800 so‘m, Weekly Deal Pack 2 — 38800 so‘m, Mythic Emblem Pack — 63500 so‘m, Elite Pass LV1-50 — 76000 so‘m, Elite Pass LV1-100 — 151400 so‘m, Elite Pass Plus LV1-100 — 361700 so‘m, 60 WOW Coins — 14900 so‘m, 325 WOW Coins — 67500 so‘m, 660 WOW Coins — 133000 so‘m, 1800 WOW Coins — 329200 so‘m, 3850 WOW Coins — 650600 so‘m, 8100 WOW Coins — 1299300 so‘m</li><li>🔥 Free Fire: 110 Diamonds — 12600 so‘m, 341 Diamonds — 35700 so‘m, 572 Diamonds — 54800 so‘m, 1166 Diamonds — 105800 so‘m, 2398 Diamonds — 207700 so‘m, 6160 Diamonds — 520600 so‘m, Weekly Lite — 7100 so‘m, Weekly Membership — 23600 so‘m, Monthly Membership — 76800 so‘m, Level Up Package 6 — 6000 so‘m, Level Up Package 10 — 9000 so‘m, Level Up Package 15 — 9000 so‘m, Level Up Package 20 — 9000 so‘m, Level Up Package 25 — 9000 so‘m, Level Up Package 30 — 12100 so‘m</li><li>⚔️ Mobile Legends: 50 + 5 Diamonds — 12700 so‘m, 86 Diamonds (78 + 8) — 18200 so‘m, 150 + 15 Diamonds — 34500 so‘m, 172 Diamonds (156 + 16) — 34800 so‘m, 257 Diamonds (234 + 23) — 50600 so‘m, 250 + 25 Diamonds — 53400 so‘m, 344 Diamonds (310 + 34) — 68000 so‘m, 429 Diamonds — 82400 so‘m, 514 Diamonds — 97600 so‘m, 500 + 65 Diamonds — 105200 so‘m, 706 Diamonds (625 + 81) — 129400 so‘m, 878 Diamonds — 162200 so‘m, 963 Diamonds — 177000 so‘m, 1060 Diamonds — 195800 so‘m, 1412 Diamonds — 257300 so‘m, 1498 Diamonds — 273600 so‘m, 1928 Diamonds — 354400 so‘m, 2195 Diamonds (1860 + 335) — 375300 so‘m, 2539 Diamonds — 448600 so‘m, 3688 Diamonds (3099 + 589) — 658900 so‘m, 4394 Diamonds — 766100 so‘m, 6944 Diamonds — 1205400 so‘m, 9994 Diamonds — 1710600 so‘m, Weekly Elite Pack — 12600 so‘m, Weekly Diamond Pass — 22500 so‘m, Monthly Elite Pack — 54500 so‘m, Twilight Pass — 100700 so‘m</li><li>🟥 Roblox: 50 Robux — 10900 so‘m, 100 Robux — 17700 so‘m, 500 Robux — 68200 so‘m, 800 Robux — 123900 so‘m, 1000 Robux — 132600 so‘m, 2000 Robux — 259900 so‘m, 2500 Robux — 335200 so‘m, 3000 Robux — 437400 so‘m, 4500 Robux — 649800 so‘m, 5250 Robux — 709500 so‘m, 10000 Robux — 1229900 so‘m, 11000 Robux — 1449400 so‘m, 24000 Robux — 2852000 so‘m</li><li>💣 Standoff 2: 100 Gold — 26500 so‘m, 500 Gold — 106200 so‘m, 1000 Gold — 194000 so‘m, 3000 Gold — 388000 so‘m</li><li>🎯 Arena Breakout: 66 Bonds — 13200 so‘m, 335 Bonds — 58200 so‘m, 675 Bonds — 115100 so‘m, 1690 Bonds — 284700 so‘m, 3400 Bonds — 568000 so‘m, 6820 Bonds — 1132000 so‘m, 13640 Bonds — 2242500 so‘m, 20460 Bonds — 3362500 so‘m, Beginner Select — 12300 so‘m, Bulletproof Case (30 days) — 32800 so‘m, Composition Case (30 days) — 94800 so‘m, Monthly Advanced Battle Pass Activation Pass — 13900 so‘m, Monthly Premium Battle Pass Activation Pass — 50200 so‘m, Quarterly Premium Battle Pass Bundle Activation Pass Bundle — 147000 so‘m</li><li>🩸 Blood Strike: 105 Gold — 12500 so‘m, 320 Gold — 32800 so‘m, 540 Gold — 53400 so‘m, 1100 Gold — 104700 so‘m, 2260 Gold — 204100 so‘m, 5800 Gold — 505300 so‘m, Level Up Pass — 24800 so‘m, Strike Pass Elite — 45400 so‘m, Strike Pass Premium — 99700 so‘m</li><li>🪖 Delta Force: 18 Delta Coins — 5200 so‘m, 30 Delta Coins — 7800 so‘m, 60 Delta Coins — 13200 so‘m, 320 Delta Coins — 57400 so‘m, 460 Delta Coins — 83300 so‘m, 750 Delta Coins — 113500 so‘m, 1480 Delta Coins — 224800 so‘m, 1980 Delta Coins — 280400 so‘m, 3950 Delta Coins — 558600 so‘m, 8100 Delta Coins — 1105400 so‘m, 16200 Delta Coins — 2206600 so‘m, 24300 Delta Coins — 3288500 so‘m, Season Pass Warfare Special — 62600 so‘m, Season Pass Operations Special — 62600 so‘m, Season Pass Delta Force Deluxe — 85800 so‘m, Pass Upgrade Level 20 — 299800 so‘m, Pass Upgrade Level 10 — 151000 so‘m, Pass Upgrade Level 30 — 447800 so‘m, Pass Upgrade Level 40 — 593000 so‘m, Pass Upgrade Level 60 — 883300 so‘m, Pass Upgrade Level 80 — 1158600 so‘m</li><li>👑 Honor of Kings: 16 Tokens — 4400 so‘m, 80 Tokens — 13900 so‘m, Weekly Card — 15300 so‘m, 240 Tokens — 37900 so‘m, Weekly Card Plus — 41100 so‘m, 400 Tokens — 61100 so‘m, 560 Tokens — 84700 so‘m, 830 Tokens — 120300 so‘m, 1245 Tokens — 179200 so‘m, 2508 Tokens — 356400 so‘m, 4180 Tokens — 592600 so‘m, 8360 Tokens — 1183300 so‘m</li><li>🪂 Fortnite: 75 USD — 1029700 so‘m, 100 USD — 1372200 so‘m</li><li>❄️ Whiteout Survival: 99 Frost Stars — 16900 so‘m, 299 Frost Stars — 46500 so‘m, 499 Frost Stars — 75300 so‘m, 999 Frost Stars — 152200 so‘m, 1999 Frost Stars — 303600 so‘m, 4999 Frost Stars — 738500 so‘m, 7499 Frost Stars — 1124400 so‘m, 9999 Frost Stars — 1496500 so‘m, 18495 Frost Stars — 2772400 so‘m, 29999 Frost Stars — 4374100 so‘m</li><li>🏃 Stumble Guys: 250 Gems — 11700 so‘m, 800 Gems — 23000 so‘m, 1600 Gems + 75 Tokens — 37800 so‘m, 5000 Gems + 275 Tokens — 90700 so‘m, 120 Tokens — 35900 so‘m, 1300 Tokens — 285400 so‘m</li><li>♟️ Magic Chess: Go Go: 55 Diamonds — 12000 so‘m, 86 Diamonds — 17400 so‘m, Weekly Card — 26200 so‘m, 165 Diamonds — 31700 so‘m, 275 Diamonds — 51500 so‘m, 565 Diamonds — 100800 so‘m, 706 Diamonds — 125700 so‘m, 1060 Diamonds — 189700 so‘m, 1346 Diamonds — 233500 so‘m, 2195 Diamonds — 369300 so‘m, 3688 Diamonds — 613800 so‘m, 5532 Diamonds — 919700 so‘m, 9288 Diamonds — 1518100 so‘m</li><li>🖥 PUBG: Battlegrounds: 100 G-Coin — 14100 so‘m, 510 G — 62200 so‘m, 1050 G — 122300 so‘m, 2700 G — 294900 so‘m, 5500 G — 587800 so‘m, 11200 G — 1170800 so‘m</li><li>⛏ Minecraft: 1720 Minecoins — 112500 so‘m, 3500 Minecoins — 219200 so‘m, 8800 Minecoins — 646800 so‘m, Minecraft: Java &amp; Bedrock Ultimate Collection (PC) — 328600 so‘m, Java &amp; Bedrock Edition — 208700 so‘m</li><li>🦸 Marvel Rivals: 100 Lattices — 12800 so‘m, 500 Lattices — 56100 so‘m, 1000 Lattices — 110000 so‘m, 2180 Lattices — 217800 so‘m, 5680 Lattices — 541300 so‘m, 11680 Lattices — 1080700 so‘m</li><li>🌿 AFK Journey: 21 Dragon Crystals — 13400 so‘m, 126 Dragon Crystals — 57500 so‘m, 294 Dragon Crystals — 113800 so‘m, 588 Dragon Crystals — 233200 so‘m, 1554 Dragon Crystals — 563100 so‘m, 3150 Dragon Crystals — 1125000 so‘m, Esperia Monthly — Classic — 57500 so‘m, Esperia Monthly — Premium — 176900 so‘m, Growth Bundle — 338600 so‘m</li><li>🎯 Arena Breakout: Infinite: 100 Bonds — 15600 so‘m, 500 Bonds — 70200 so‘m, 1000 Bonds — 136800 so‘m, 2500 Bonds — 338800 so‘m, 5000 Bonds — 675400 so‘m, 10000 Bonds — 1336900 so‘m, Advanced Battle Pass Activation Card — 70400 so‘m, Premium Battle Pass Activation Card — 207400 so‘m</li><li>🏕 Oxide: Survival Island: 55 Coins (50 + 5) — 30600 so‘m, 145 Coins (125 + 20) — 71100 so‘m, 315 Coins (250 + 65) — 139100 so‘m, 675 Coins (500 + 175) — 275100 so‘m, 1750 Coins (1250 + 500) — 677900 so‘m, 3750 Coins (2500 + 1250) — 1350700 so‘m, 11250 Coins (7500 + 3750) — 3884800 so‘m</li><li>💠 Telegram Premium: Premium 3 oy — 168400 so‘m, Premium 6 oy — 221800 so‘m, Premium 12 oy — 396900 so‘m</li><li>⭐ Telegram Stars: 50 Stars — 14300 so‘m, 100 Stars — 26500 so‘m, 250 Stars — 63300 so‘m, 500 Stars — 124500 so‘m, 1000 Stars — 247000 so‘m, 2500 Stars — 614500 so‘m</li><li>💨 Steam: 1 USD — 14900 so‘m, 5 USD — 66400 so‘m, 10 USD — 130800 so‘m, 20 USD — 259600 so‘m, 50 USD — 645900 so‘m, 100 USD — 1289700 so‘m</li><li>💬 Discord Nitro: Nitro — 1 year — 1210600 so‘m</li><li>🎮 PlayStation: 1 USD — 15600 so‘m, 2 USD — 28900 so‘m, 3 USD — 42700 so‘m, 4 USD — 58300 so‘m, 5 USD — 70200 so‘m, 10 USD — 130100 so‘m, 15 USD — 200100 so‘m, 20 USD — 266200 so‘m, 25 USD — 320200 so‘m, 50 USD — 620300 so‘m, 75 USD — 911900 so‘m, 100 USD — 1228600 so‘m, 150 USD — 1851800 so‘m, 200 USD — 2468800 so‘m, 250 USD — 3094100 so‘m</li><li>🟩 Xbox: 5 USD — 68000 so‘m, 10 USD — 121600 so‘m, 15 USD — 181400 so‘m, 20 USD — 241200 so‘m, 25 USD — 307000 so‘m, 50 USD — 599800 so‘m, 100 USD — 1197500 so‘m</li><li>🍄 Nintendo: 10 USD — 123200 so‘m, 20 USD — 244400 so‘m, 35 USD — 429300 so‘m, 50 USD — 608800 so‘m</li><li>▶️ Google Play: 5 USD — 70200 so‘m, 10 USD — 101400 so‘m, 15 USD — 206300 so‘m, 20 USD — 469000 so‘m, 25 USD — 342400 so‘m, 50 USD — 682700 so‘m, 75 USD — 1752600 so‘m, 100 USD — 1363100 so‘m, 150 USD — 3502900 so‘m, 200 USD — 2724400 so‘m</li><li>🍏 App Store: 9 USD — 441900 so‘m, 10 USD — 498700 so‘m, 15 USD — 512900 so‘m, 20 USD — 569600 so‘m, 70 USD — 1292600 so‘m, 90 USD — 1633700 so‘m</li><li>🎮 Steam Wallet: 5 USD — 72600 so‘m, 10 USD — 146100 so‘m, 20 USD — 285900 so‘m, 25 USD — 362000 so‘m, 30 USD — 428100 so‘m</li></ul></noscript>
@@ -546,8 +595,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797527767"></script>
-<script src="core.js?v=1797527767"></script>
+<script src="catalog.js?v=1797528090"></script>
+<script src="core.js?v=1797528090"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1476,6 +1525,42 @@
     note.style.cssText = 'font-size:13px;line-height:1.5;margin-top:14px';
     note.textContent = LANG === 'uz' ? 'ID raqami va to‘lov Telegram botida: tanlagan paketingiz botga o‘tadi.' : 'ID и оплата — в Telegram-боте: выбранный пакет перенесётся туда.';
     document.getElementById('view-game').append(note);
+    // Оформление сайта: шапка с меню, блоки, анимации
+    document.body.classList.add('web');
+    const uz = LANG === 'uz', W = (ru, u) => (uz ? u : ru);
+    const home = document.getElementById('view-home'), app = document.getElementById('app');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = node => { show('home'); setTimeout(() => window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 90, behavior: calm ? 'auto' : 'smooth' }), 30); };
+    const cat = key => { document.querySelector(`#cats [data-cat="${key}"]`).click(); go(document.getElementById('cats')); };
+    const button = (text, act) => { const b = el('button', '', text); b.type = 'button'; b.onclick = act; return b; };
+    const how = el('div', 'webhow'), howTitle = el('h2', 'webh', W('Как купить', 'Qanday sotib olinadi'));
+    [[W('Выберите товар', 'Mahsulotni tanlang'), W('Игра, подписка или карта пополнения и нужный пакет.', 'O‘yin, obuna yoki to‘ldirish kartasi va kerakli paket.')],
+      [W('Перейдите в Telegram', 'Telegramga o‘ting'), W('Кнопка «Купить» перенесёт выбор в бота LevelUp.', '«Sotib olish» tugmasi tanlovingizni LevelUp botiga o‘tkazadi.')],
+      [W('Оплатите и получите', 'To‘lang va oling'), W('Укажите ID, переведите точную сумму и отправьте чек.', 'ID kiriting, aniq summani o‘tkazing va chek yuboring.')]]
+      .forEach(([t, d], i) => { const a = el('article'); a.append(el('i', '', String(i + 1)), el('b', '', t), el('p', '', d)); how.append(a); });
+    const stats = el('div', 'webstats');
+    [[String(CATALOG.games.filter(g => g.cat !== 'sub').length), W('игр в каталоге', 'ta o‘yin')], [String(CATALOG.games.filter(g => g.cat === 'sub').length), W('подписок и карт', 'ta obuna va karta')], ['1%', W('бонус с покупки', 'har xariddan bonus')]]
+      .forEach(([n, t]) => { const d = el('div'); d.append(el('b', '', n), el('span', '', t)); stats.append(d); });
+    const hero = home.querySelector('.hero'), cta = el('div', 'cta');
+    cta.append(button(W('Смотреть каталог', 'Katalogni ko‘rish'), () => cat('game')), button(W('Как купить', 'Qanday sotib olinadi'), () => go(howTitle)));
+    hero.querySelector('div').append(cta);
+    hero.after(stats);
+    const info = document.getElementById('infoTitle').parentElement;
+    info.before(howTitle, how);
+    const nav = el('div', 'webnav'), links = el('nav', 'links');
+    links.append(button(W('Игры', 'O‘yinlar'), () => cat('game')), button(W('Подписки и карты', 'Obuna va kartalar'), () => cat('sub')), button(W('Как купить', 'Qanday olinadi'), () => go(howTitle)), button(W('Вопросы', 'Savollar'), () => go(info)));
+    const head = home.querySelector('.head'), lang = head.querySelector('.lang').cloneNode(true);
+    lang.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => head.querySelector(`[data-lang="${b.dataset.lang}"]`).click(); });
+    nav.append(head, links, lang);
+    app.prepend(nav);
+    home.append(el('footer', 'webfoot', `© LevelUp Donat. ${W('Названия игр и логотипы принадлежат их правообладателям.', 'O‘yin nomlari va logotiplari ularning egalariga tegishli.')}`));
+    if (!calm && 'IntersectionObserver' in window) {
+      const seen = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('shown'); seen.unobserve(x.target); setTimeout(() => x.target.classList.remove('reveal', 'shown'), 900); } }), { threshold: .08 });
+      const watch = () => document.querySelectorAll('#games > *, .webstats > *, .webhow > *, #info > *').forEach(e => { if (!e.dataset.seen) { e.dataset.seen = 1; e.classList.add('reveal'); seen.observe(e); } });
+      watch();
+      new MutationObserver(watch).observe(document.getElementById('games'), { childList: true });
+    }
+
     const wanted = CATALOG.games.find(g => g.id === link.get('g'));
     if (wanted) openGame(wanted);
   })();

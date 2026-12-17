@@ -370,6 +370,55 @@
   .why .tick { position:relative; margin-top:10px; padding-left:24px; font-size:13px; color:var(--dim); line-height:1.5; }
   .why .tick::before { content:'✓'; position:absolute; left:0; color:var(--lime); font-weight:800; }
   .topic-btn { width:100%; min-height:52px; text-align:left; font-weight:700; font-size:14px; color:var(--lime); }
+  /* ===== Сайт (открыт в обычном браузере): широкий макет и плавные анимации. В боте не действует ===== */
+  body.web #app { max-width:1120px; padding:0 20px 60px; }
+  body.web.buying #app { padding-bottom:140px; }
+  .webnav { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:28px; margin:0 -20px 18px; padding:14px 20px; background:rgba(16,10,28,.72); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.08); }
+  .webnav .head { margin:0; flex:none; }
+  .webnav .head .lang { display:none; }
+  .webnav nav.links { display:none; gap:22px; margin:0 auto; }
+  .webnav nav.links button { white-space:nowrap; background:none; border:0; color:#cfc6e6; font-weight:700; font-size:14px; padding:6px 0; border-bottom:2px solid transparent; transition:color .2s, border-color .2s; }
+  .webnav nav.links button:hover { color:#fff; border-color:var(--lime); }
+  .webnav > .lang { margin-left:auto; }
+  body.web .hero { min-height:250px; padding:30px 22px; border-radius:30px; background-size:180% 180%; animation:webflow 12s ease-in-out infinite alternate; }
+  body.web .hero h1 { font-size:clamp(27px,5.2vw,54px); line-height:1.08; }
+  body.web .hero p { font-size:clamp(13px,1.6vw,17px); max-width:420px; }
+  .hero .cta { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .hero .cta button { position:relative; z-index:1; min-height:46px; padding:0 22px; border-radius:99px; font-weight:800; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; transition:transform .25s var(--ease), box-shadow .25s; }
+  .hero .cta button:first-child { background:var(--lime); border-color:var(--lime); color:#14101f; }
+  .hero .cta button:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.35); }
+  .webstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 6px; }
+  .webstats div, .webhow article { background:linear-gradient(180deg,#221a36,#171124); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:16px; transition:transform .3s var(--ease), border-color .3s; }
+  .webstats b { display:block; font-size:clamp(18px,3vw,30px); color:var(--lime); }
+  .webstats span { font-size:12px; color:var(--dim); }
+  .webhow { display:grid; gap:12px; }
+  .webhow i { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--lime); color:#14101f; font-style:normal; font-weight:900; margin-bottom:12px; }
+  .webhow p { font-size:13px; color:var(--dim); margin-top:6px; }
+  .webhow article:hover, .webstats div:hover { transform:translateY(-4px); border-color:rgba(200,245,81,.45); }
+  .webh { margin:34px 0 14px; font-size:clamp(20px,3vw,28px); }
+  body.web .tile { transition:transform .35s var(--ease), box-shadow .35s, border-color .35s; }
+  body.web .tile:hover { transform:translateY(-8px); border-color:rgba(200,245,81,.55); box-shadow:0 22px 40px rgba(91,52,190,.4); }
+  body.web .tile img { transition:transform .5s var(--ease); }
+  body.web .tile:hover img { transform:scale(1.05); }
+  .webfoot { margin-top:40px; padding:24px 0 0; border-top:1px solid rgba(255,255,255,.08); text-align:center; color:var(--dim); font-size:12px; }
+  .reveal { opacity:0; transform:translateY(22px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  .reveal.shown { opacity:1; transform:none; }
+  body.web .dock { max-width:520px; }
+  @keyframes webflow { from { background-position:0% 0% } to { background-position:100% 100% } }
+  @media (max-width:719px) { body.web .hero h1, body.web .hero p { max-width:100%; } body.web .fan { top:auto; bottom:18px; margin:0; } .hero .cta { flex-direction:column; align-items:flex-start; } }
+  @media (min-width:720px) {
+    .webnav nav.links { display:flex; }
+    body.web .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+    body.web .hero { min-height:340px; padding:48px 52px; }
+    body.web .fan { right:90px; width:250px; height:250px; margin-top:-125px; }
+    body.web .fan img, body.web .fan .mono { width:140px; height:140px; border-radius:30px; animation:webfloat 6s ease-in-out infinite alternate; }
+    body.web .fan > :nth-child(2) { animation-delay:-2s; } body.web .fan > :nth-child(3) { animation-delay:-4s; }
+    .webhow { grid-template-columns:repeat(3,1fr); }
+    body.web #view-game, body.web #view-reviews { max-width:760px; margin:0 auto; }
+  }
+  @media (min-width:1000px) { body.web #games { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+  @keyframes webfloat { from { translate:0 -8px } to { translate:0 10px } }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } body.web .hero, body.web .fan img { animation:none; } }
 </style>
 </head>
 <body>
@@ -543,8 +592,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797527767"></script>
-<script src="core.js?v=1797527767"></script>
+<script src="catalog.js?v=1797528090"></script>
+<script src="core.js?v=1797528090"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1473,6 +1522,42 @@
     note.style.cssText = 'font-size:13px;line-height:1.5;margin-top:14px';
     note.textContent = LANG === 'uz' ? 'ID raqami va to‘lov Telegram botida: tanlagan paketingiz botga o‘tadi.' : 'ID и оплата — в Telegram-боте: выбранный пакет перенесётся туда.';
     document.getElementById('view-game').append(note);
+    // Оформление сайта: шапка с меню, блоки, анимации
+    document.body.classList.add('web');
+    const uz = LANG === 'uz', W = (ru, u) => (uz ? u : ru);
+    const home = document.getElementById('view-home'), app = document.getElementById('app');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = node => { show('home'); setTimeout(() => window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 90, behavior: calm ? 'auto' : 'smooth' }), 30); };
+    const cat = key => { document.querySelector(`#cats [data-cat="${key}"]`).click(); go(document.getElementById('cats')); };
+    const button = (text, act) => { const b = el('button', '', text); b.type = 'button'; b.onclick = act; return b; };
+    const how = el('div', 'webhow'), howTitle = el('h2', 'webh', W('Как купить', 'Qanday sotib olinadi'));
+    [[W('Выберите товар', 'Mahsulotni tanlang'), W('Игра, подписка или карта пополнения и нужный пакет.', 'O‘yin, obuna yoki to‘ldirish kartasi va kerakli paket.')],
+      [W('Перейдите в Telegram', 'Telegramga o‘ting'), W('Кнопка «Купить» перенесёт выбор в бота LevelUp.', '«Sotib olish» tugmasi tanlovingizni LevelUp botiga o‘tkazadi.')],
+      [W('Оплатите и получите', 'To‘lang va oling'), W('Укажите ID, переведите точную сумму и отправьте чек.', 'ID kiriting, aniq summani o‘tkazing va chek yuboring.')]]
+      .forEach(([t, d], i) => { const a = el('article'); a.append(el('i', '', String(i + 1)), el('b', '', t), el('p', '', d)); how.append(a); });
+    const stats = el('div', 'webstats');
+    [[String(CATALOG.games.filter(g => g.cat !== 'sub').length), W('игр в каталоге', 'ta o‘yin')], [String(CATALOG.games.filter(g => g.cat === 'sub').length), W('подписок и карт', 'ta obuna va karta')], ['1%', W('бонус с покупки', 'har xariddan bonus')]]
+      .forEach(([n, t]) => { const d = el('div'); d.append(el('b', '', n), el('span', '', t)); stats.append(d); });
+    const hero = home.querySelector('.hero'), cta = el('div', 'cta');
+    cta.append(button(W('Смотреть каталог', 'Katalogni ko‘rish'), () => cat('game')), button(W('Как купить', 'Qanday sotib olinadi'), () => go(howTitle)));
+    hero.querySelector('div').append(cta);
+    hero.after(stats);
+    const info = document.getElementById('infoTitle').parentElement;
+    info.before(howTitle, how);
+    const nav = el('div', 'webnav'), links = el('nav', 'links');
+    links.append(button(W('Игры', 'O‘yinlar'), () => cat('game')), button(W('Подписки и карты', 'Obuna va kartalar'), () => cat('sub')), button(W('Как купить', 'Qanday olinadi'), () => go(howTitle)), button(W('Вопросы', 'Savollar'), () => go(info)));
+    const head = home.querySelector('.head'), lang = head.querySelector('.lang').cloneNode(true);
+    lang.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => head.querySelector(`[data-lang="${b.dataset.lang}"]`).click(); });
+    nav.append(head, links, lang);
+    app.prepend(nav);
+    home.append(el('footer', 'webfoot', `© LevelUp Donat. ${W('Названия игр и логотипы принадлежат их правообладателям.', 'O‘yin nomlari va logotiplari ularning egalariga tegishli.')}`));
+    if (!calm && 'IntersectionObserver' in window) {
+      const seen = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('shown'); seen.unobserve(x.target); setTimeout(() => x.target.classList.remove('reveal', 'shown'), 900); } }), { threshold: .08 });
+      const watch = () => document.querySelectorAll('#games > *, .webstats > *, .webhow > *, #info > *').forEach(e => { if (!e.dataset.seen) { e.dataset.seen = 1; e.classList.add('reveal'); seen.observe(e); } });
+      watch();
+      new MutationObserver(watch).observe(document.getElementById('games'), { childList: true });
+    }
+
     const wanted = CATALOG.games.find(g => g.id === link.get('g'));
     if (wanted) openGame(wanted);
   })();
