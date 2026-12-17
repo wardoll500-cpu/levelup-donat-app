@@ -138,7 +138,7 @@
     const packButtons = (id, g, prefix) => grid(packsNow(g).map(([units, price], i) => btn(`${isDeal(g, i) ? '🔥 ' : ''}${g.packs[i][2] || `${units} ${g.short || unit(id, g)}`} · ${num(price)}`, `${prefix}:${i}`)));
     const packCard = (id, g, ...extra) => card(esc(g.title), ...extra, dealLine(id, g), tr(id)(`Выберите пакет (${esc(g.unit)}).\nЦены в сумах.`, `Paketni tanlang (${esc(unit(id, g))}).\nNarxlar so‘mda.`));
 
-    const helpBtn = id => btn(tr(id)('🆘 Помощь', '🆘 Yordam'), 'help');
+    const helpBtn = id => ({ text: tr(id)('🆘 Помощь', '🆘 Yordam'), url: 'https://t.me/asdb210' });
     const menuButtons = id => { const T = tr(id); return [
       [btn(T('🛒 Купить донат', '🛒 Donat olish'), 'shop'), btn(T('🎁 Подарить', '🎁 Sovg‘a qilish'), 'gift')],
       [btn(T('🧮 По бюджету', '🧮 Summaga qarab'), 'budget'), btn(T('👛 Кошелёк', '👛 Hamyon'), 'wallet')],
@@ -154,7 +154,7 @@
     // Старт и «меню»: только магазин, помощь и язык
     const startButtons = id => { const T = tr(id); return [
       [btn(T('Открыть магазин', 'Do‘kon ochish'), 'openshop')],
-      [btn(T('Помощь', 'Yordam'), 'help')],
+      [{ text: T('Помощь', 'Yordam'), url: 'https://t.me/asdb210' }],
       [{ text: T('🌐 Наш сайт', '🌐 Bizning sayt'), url: `https://wardoll500-cpu.github.io/levelup-donat-app/shop/${T('ru/', '')}` }],
       [btn(T('O‘zbekcha', 'Русский'), 'lang')]
     ]; };

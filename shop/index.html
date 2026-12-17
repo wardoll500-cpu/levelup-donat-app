@@ -614,8 +614,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797528504"></script>
-<script src="core.js?v=1797528504"></script>
+<script src="catalog.js?v=1797529299"></script>
+<script src="core.js?v=1797529299"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1479,8 +1479,8 @@
     else toast(T('Демо: в Telegram бот проверит промокод.', 'Demo: Telegramda bot promokodni tekshiradi.'));
   };
   $('help').onclick = () => {
-    if (WEB) location.href = 'https://t.me/LevelUpDon_Bot?start=help';
-    else if (inTelegram) sendToBot(JSON.stringify({ action: 'support', lang: LANG }));
+    if (WEB) location.href = 'https://t.me/asdb210';
+    else if (inTelegram) tg.openTelegramLink('https://t.me/asdb210');
     else toast(T('Демо: в Telegram бот попросит написать вопрос в чате.', 'Demo: Telegramda bot savolingizni chatga yozishni so‘raydi.'));
   };
 
