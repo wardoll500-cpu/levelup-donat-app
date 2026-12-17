@@ -155,6 +155,7 @@
     const startButtons = id => { const T = tr(id); return [
       [btn(T('Открыть магазин', 'Do‘kon ochish'), 'openshop')],
       [btn(T('Помощь', 'Yordam'), 'help')],
+      [{ text: T('🌐 Наш сайт', '🌐 Bizning sayt'), url: `https://wardoll500-cpu.github.io/levelup-donat-app/shop/${T('ru/', '')}` }],
       [btn(T('O‘zbekcha', 'Русский'), 'lang')]
     ]; };
     const menu = (id, name) => {
@@ -717,6 +718,7 @@
         // Магазин, открытый кнопкой под сообщением, передаёт выбор ссылкой /start: заказ, пополнение, поддержка
         const shopped = fromShop(id, u, arg || '');
         if (shopped) return shopped;
+        if (opts.startLang) u.lang = opts.startLang; // приветствие всегда начинается на этом языке, другой — кнопкой
         if (u.step && u.step.name === 'receipt') return [welcome(id, name), pending(id, u), ...promo];
         u.step = null;
         // Заказ, выбранный на сайте: /start o_<игра>_<пакет>x<кол-во>_...
