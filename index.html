@@ -543,8 +543,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797447350"></script>
-<script src="core.js?v=1797447350"></script>
+<script src="catalog.js?v=1797527278"></script>
+<script src="core.js?v=1797527278"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -561,6 +561,10 @@
     if (s) raw = JSON.parse(s) || {};
   } catch (e) { /* без профиля показываем нули */ }
 
+  // Сайт: магазин открыт в обычном браузере без профиля. Выбор переносится в бота, там ID и оплата
+  const link = new URLSearchParams(location.hash.slice(1));
+  const WEB = !inTelegram && !link.has('s');
+  if (WEB && (link.get('lang') === 'ru' || link.get('lang') === 'uz')) raw.lang = link.get('lang');
   const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0;
   const rows = v => Array.isArray(v) ? v.filter(Array.isArray) : [];
   const me = {
@@ -812,6 +816,7 @@
     $('buy').disabled = !list.length;
     $('buy').textContent = !list.length ? (mode === 'packs' ? T('Выберите пакет', 'Paketni tanlang') : T('Увеличьте сумму', 'Summani oshiring'))
       : `${method === 'balance' ? T('Оплатить с баланса', 'Balansdan to‘lash') : T('Оформить', 'Buyurtma berish')} · ${money(sum)}`;
+    if (WEB && list.length) $('buy').textContent = `${T('Купить в Telegram', 'Telegramda sotib olish')} · ${money(sum)}`;
   }
 
   function openGame(g) {
@@ -1397,6 +1402,13 @@
   };
 
   $('buy').onclick = () => {
+    if (WEB) {
+      const list = items();
+      if (!list.length) return;
+      const start = `o_${game.id}_${list.map(([i, n]) => `${i}x${n}`).join('_')}`;
+      location.href = `https://t.me/LevelUpDon_Bot?start=${start.length <= 64 ? start : 'web'}`;
+      return;
+    }
     const id = $('target').value.trim(), zone = $('zone').value.trim();
     const target = game.idType === 'code' ? '—' : game.idType === 'idzone' ? `${id} ${zone}` : id;
     if (!Shop.validTarget(game.idType, target)) {
@@ -1436,6 +1448,22 @@
 
   ordersTab(false);
   show('home');
+  if (WEB) (() => {
+    const hide = e => { if (e) e.style.setProperty('display', 'none', 'important'); };
+    const all = s => [...document.querySelectorAll(s)];
+    ['.wallet', '.duo', '#navbar', '#codeNote', '#fields', '#saved', '#payBalance', '#payCard', '#gameTopup', '#noteBox', '#view-game label.toggle'].forEach(s => all(s).forEach(hide));
+    for (const id of ['homeReviews', 'gameReviews']) { const e = document.getElementById(id); hide(e); hide(e.previousElementSibling); }
+    const steps = all('#view-game .step');
+    hide(steps[0]); hide(steps[2]);
+    if (steps[1]) steps[1].querySelector('i').textContent = '1';
+    const note = document.createElement('p');
+    note.className = 'card';
+    note.style.cssText = 'font-size:13px;line-height:1.5;margin-top:14px';
+    note.textContent = LANG === 'uz' ? 'ID raqami va to‘lov Telegram botida: tanlagan paketingiz botga o‘tadi.' : 'ID и оплата — в Telegram-боте: выбранный пакет перенесётся туда.';
+    document.getElementById('view-game').append(note);
+    const wanted = CATALOG.games.find(g => g.id === link.get('g'));
+    if (wanted) openGame(wanted);
+  })();
 </script>
 </body>
 </html>

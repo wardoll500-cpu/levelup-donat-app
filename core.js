@@ -704,6 +704,14 @@
         if (arg && /^ref_\d+$/.test(arg) && arg.slice(4) !== id && !u.ref && !u.bought) u.ref = arg.slice(4);
         if (u.step && u.step.name === 'receipt') return [welcome(id, name), pending(id, u), ...promo];
         u.step = null;
+        // Заказ, выбранный на сайте: /start o_<игра>_<пакет>x<кол-во>_...
+        const web = /^o_([a-z0-9]+)((?:_\d{1,3}x\d{1,3}){1,8})$/.exec(arg || '');
+        if (web) {
+          const g = game(web[1]), rows = web[2].slice(1).split('_').map(r => r.split('x').map(Number));
+          if (g && rows.every(([i, n]) => g.packs[i] && n >= 1 && n <= 100) && new Set(rows.map(r => r[0])).size === rows.length) {
+            return [welcome(id, name), ...[askTarget(id, u, g.id, rows.map(([i, n]) => item(packsNow(g)[i], n)), false)].flat()];
+          }
+        }
         return [welcome(id, name), ...promo];
       }
       if (command === '/menu') return [fullMenu(id)];
