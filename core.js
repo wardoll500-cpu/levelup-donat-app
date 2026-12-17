@@ -696,12 +696,27 @@
       return [menu(id)];
     }
 
+    function fromShop(id, u, arg) {
+      if (arg === 'help') return [startHelp(id, u)];
+      const top = /^t_(\d{1,9})$/.exec(arg);
+      if (top) return onWebApp(id, u, JSON.stringify({ action: 'topup', amount: Number(top[1]) }));
+      const m = /^w_([a-z0-9]+)((?:_\d{1,3}x\d{1,3}){1,8})-([cb])-([A-Za-z0-9_-]{0,48})$/.exec(arg);
+      if (!m) return null;
+      let target = '';
+      try { target = decodeURIComponent(escape(atob(m[4].replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
+      const items = m[2].slice(1).split('_').map(r => r.split('x').map(Number));
+      return onWebApp(id, u, JSON.stringify({ game: m[1], items, target, gift: false, note: '', pay: m[3] === 'c' ? 'card' : 'balance', direct: m[3] === 'c' }));
+    }
+
     function onText(id, u, text, name) {
       const [command, arg] = text.split(/\s+/);
       if (command.startsWith('/')) { u.ask = false; u.replyTo = null; }
       if (command === '/start') {
         const promo = arg && arg.startsWith('promo_') ? [attachPromo(id, u, arg.slice(6)).msg] : [];
         if (arg && /^ref_\d+$/.test(arg) && arg.slice(4) !== id && !u.ref && !u.bought) u.ref = arg.slice(4);
+        // Магазин, открытый кнопкой под сообщением, передаёт выбор ссылкой /start: заказ, пополнение, поддержка
+        const shopped = fromShop(id, u, arg || '');
+        if (shopped) return shopped;
         if (u.step && u.step.name === 'receipt') return [welcome(id, name), pending(id, u), ...promo];
         u.step = null;
         // Заказ, выбранный на сайте: /start o_<игра>_<пакет>x<кол-во>_...
@@ -810,7 +825,7 @@
         skipGate = true;
         try {
           const out = createOrder(id, u, true, 'card'), o = db.orders[db.seq];
-          if (o && o.userId === id && d.expect !== o.pay) {
+          if (o && o.userId === id && d.expect !== undefined && d.expect !== o.pay) {
             const T = tr(id);
             out.push({ to: id, text: T(`⚠️ Цена изменилась: по заказу №${o.no} нужно ${cash(id, o.pay)}. Если вы перевели другую сумму, напишите в поддержку.`, `⚠️ Narx o‘zgardi: №${o.no} buyurtma bo‘yicha ${cash(id, o.pay)} kerak. Boshqa summa o‘tkazgan bo‘lsangiz, yordam xizmatiga yozing.`) });
             out.push({ to: adminId, text: `⚠️ Заказ №${o.no}: клиенту в приложении показали ${money(d.expect || 0)}, а цена ${money(o.pay)}. Проверьте сумму перевода.` });
