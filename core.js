@@ -155,8 +155,8 @@
     const startButtons = id => { const T = tr(id); return [
       [btn(T('Открыть магазин', 'Do‘kon ochish'), 'openshop')],
       [{ text: T('Помощь', 'Yordam'), url: 'https://t.me/asdb210' }],
-      [{ text: T('🌐 Наш сайт', '🌐 Bizning sayt'), url: `https://wardoll500-cpu.github.io/levelup-donat-app/shop/${T('ru/', '')}` }],
-      [btn(T('O‘zbekcha', 'Русский'), 'lang')]
+      [btn(T('O‘zbekcha', 'Русский'), 'lang')],
+      [{ text: T('🌐 Наш сайт', '🌐 Bizning sayt'), url: `https://wardoll500-cpu.github.io/levelup-donat-app/shop/${T('ru/', '')}` }]
     ]; };
     const menu = (id, name) => {
       const T = tr(id), who = name ? `, ${esc(oneLine(name, 32))}` : '';
