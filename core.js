@@ -676,7 +676,7 @@
           `${T('Уровень', 'Daraja')}: <b>${esc(lvlName(id, l))}</b> (${T('кэшбэк', 'keshbek')} ${Math.round(l.cashback * 100)}%)\n${'▰'.repeat(filled)}${'▱'.repeat(10 - filled)}\n${next ? T(`До уровня «${esc(next.name)}»: ${cash(id, next.from - u.spent)}`, `«${esc(lvlName(id, next))}» darajasigacha: ${cash(id, next.from - u.spent)}`) : T('Максимальный уровень', 'Eng yuqori daraja')}`,
           `💎 ${T('Баллы', 'Ballar')}: <b>${num(u.points)}</b>\n👛 ${T('Баланс', 'Balans')}: ${cash(id, u.balance)}\n🛒 ${T('Всего куплено', 'Jami xarid')}: ${cash(id, u.spent)}`), buttons: [[back(langOf(id))]] }];
       }
-      if (cmd === 'ref' && catalog.referralBonus > 0) return [{ to: id, text: card(T('👥 Позвать друга', '👥 Do‘st chaqirish'), `${T('Ваша ссылка', 'Sizning havolangiz')}:\nhttps://t.me/${esc(opts.botName || 'YOUR_BOT')}?start=ref_${id}`, T(`За первый заказ друга вы получите <b>${num(catalog.referralBonus)}</b> баллов.`, `Do‘stingizning birinchi buyurtmasi uchun <b>${num(catalog.referralBonus)}</b> ball olasiz.`)), buttons: [[back(langOf(id))]] }];
+      if (cmd === 'ref' && catalog.referralBonus > 0) return [{ to: id, text: card(T('👥 Позвать друга', '👥 Do‘st chaqirish'), `${T('Ваша ссылка', 'Sizning havolangiz')}:\nhttps://t.me/${esc(opts.botName || 'YOUR_BOT')}?start=ref_${id}`, T(`Когда друг купит и получит первый товар, вам начислят <b>${num(catalog.referralBonus)}</b> баллов (1 балл = 1 сум).`, `Do‘stingiz birinchi mahsulotni sotib olib, qo‘lga kiritgach, sizga <b>${num(catalog.referralBonus)}</b> ball beriladi (1 ball = 1 so‘m).`)), buttons: [[back(langOf(id))]] }];
       const g = game(a);
       if (!g) return [menu(id)];
       if (cmd === 'g' || cmd === 'gg') {

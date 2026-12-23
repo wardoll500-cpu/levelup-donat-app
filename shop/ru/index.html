@@ -614,8 +614,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1798048140"></script>
-<script src="core.js?v=1798048140"></script>
+<script src="catalog.js?v=1798048328"></script>
+<script src="core.js?v=1798048328"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1236,7 +1236,7 @@
     invite.hidden = true;
   }
   if (!CATALOG.referralBonus) $('invite').previousElementSibling.hidden = $('invite').hidden = true;
-  $('invite').append(el('p', '', T(`${group(CATALOG.referralBonus)} баллов вам за первый выполненный заказ друга.`, `Do‘stingizning birinchi bajarilgan buyurtmasi uchun sizga ${group(CATALOG.referralBonus)} ball.`)));
+  $('invite').append(el('p', '', T(`${group(CATALOG.referralBonus)} баллов (1 балл = 1 сум) вам, когда друг купит и получит первый товар.`, `Do‘stingizning birinchi bajarilgan buyurtmasi uchun sizga ${group(CATALOG.referralBonus)} ball.`)));
   if (me.ref) {
     const copy = el('button', 'btn btn-ghost tap'), label = el('span', '', T('Скопировать мою ссылку', 'Havolamni nusxalash'));
     copy.type = 'button';

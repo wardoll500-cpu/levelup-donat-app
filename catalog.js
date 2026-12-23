@@ -40,7 +40,7 @@
       { name: 'Легенда', nameUz: 'Afsona', from: 1500000, cashback: 0.01 }
     ],
     maxPointsShare: 0.2,    // бонусами можно оплатить до 20% заказа
-    referralBonus: 0,      // бонус за друга выключен (было 3000)
+    referralBonus: 3000,   // пригласившему, один раз: после первой выполненной покупки друга
     topup: { min: 5000, max: 5000000, presets: [20000, 50000, 100000, 200000] } // пополнение кошелька
   };
   if (typeof module !== 'undefined') module.exports = CATALOG;
