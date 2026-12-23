@@ -225,8 +225,8 @@
       const short = u.balance < sum - usable;
       rows.push(short ? [btn(T('➕ Пополнить', '➕ To‘ldirish'), 'topup'), cancelBtn(id)] : [cancelBtn(id)]);
       return { to: id, text: card(T('🛒 Проверьте заказ', '🛒 Buyurtmani tekshiring'),
-        `<b>${esc(g.title)}</b>\n${itemsText(id, g, s.items)}`,
-        `👤 ${T('Получатель', 'Qabul qiluvchi')}: <code>${esc(s.target)}</code>\n${playerLine(id, g, s.target)}${s.gift ? `\n🎁 ${T('Открытка', 'Tabriknoma')}: «${esc(s.note)}»` : ''}`,
+        `<b>${esc(g.title)}</b>\n${itemsText(id, g, s.items)}${g.region === 'us' ? `\n🇺🇸 ${T('Регион: только США. Подходит для американского аккаунта.', 'Mintaqa: faqat AQSH. Amerika akkaunti uchun mos.')}` : ''}`,
+        g.idType === 'code' ? `🔑 ${T('Код придёт в этот чат', 'Kod shu chatga keladi')}${s.gift ? `\n🎁 ${T('Открытка', 'Tabriknoma')}: «${esc(s.note)}»` : ''}` : `👤 ${T('Получатель', 'Qabul qiluvchi')}: <code>${esc(s.target)}</code>\n${playerLine(id, g, s.target)}${s.gift ? `\n🎁 ${T('Открытка', 'Tabriknoma')}: «${esc(s.note)}»` : ''}`,
         `💰 ${T('Итого', 'Jami')}: <b>${cash(id, sum)}</b>${usable > 0 ? `\n💎 ${T('С баллами', 'Ball bilan')}: <b>${cash(id, sum - usable)}</b> (−${num(usable)})` : ''}\n👛 ${T('Баланс', 'Balans')}: ${cash(id, u.balance)}${short && s.pay === 'balance' ? T('\n⚠️ На балансе не хватает средств.', '\n⚠️ Balansda mablag‘ yetarli emas.') : ''}`), buttons: rows };
     }
 

@@ -611,8 +611,8 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="catalog.js?v=1797529299"></script>
-<script src="core.js?v=1797529299"></script>
+<script src="catalog.js?v=1798048050"></script>
+<script src="core.js?v=1798048050"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -902,6 +902,7 @@
     $('fields').hidden = g.idType === 'code';
     $('codeNote').hidden = g.idType !== 'code';
     $('codeNote').textContent = T('Ник, телефон и пароль вводить не нужно. После оплаты вы получите код в чат бота и активируете его в своём аккаунте сами. Код работает только в своём регионе.', 'Nik, telefon va parol kiritish shart emas. To‘lovdan so‘ng kod bot chatiga keladi, uni o‘z akkauntingizda o‘zingiz faollashtirasiz. Kod faqat o‘z mintaqasida ishlaydi.');
+    if (g.region === 'us') $('codeNote').textContent = `🇺🇸 ${T('Регион: только США. Подходит только для американского аккаунта.', 'Mintaqa: faqat AQSH. Faqat Amerika akkaunti uchun mos.')} ` + $('codeNote').textContent;
     if (g.idType === 'id') { $('idLabel').textContent = T('ID игрока (виден в профиле игры)', 'O‘yinchi ID (o‘yin profilida ko‘rinadi)'); $('target').placeholder = 'ID'; $('target').inputMode = 'text'; }
     if (g.idType === 'login') { $('idLabel').textContent = T('Логин Steam (не пароль)', 'Steam logini (parol emas)'); $('target').placeholder = 'login'; $('target').inputMode = 'text'; }
     $('fields').className = g.idType === 'idzone' ? 'fields two' : 'fields';
@@ -1276,8 +1277,8 @@
     [T('Важно знать перед оплатой', 'To‘lovdan oldin muhim'), () => [
       [T('Оплата', 'To‘lov'), [[T('Какие способы оплаты?', 'Qanday to‘lov usullari bor?'), T('Перевод на карту с отправкой скриншота чека или оплата с баланса кошелька.', 'Kartaga o‘tkazma va chek skrinshoti yoki hamyon balansidan to‘lash.')],
         [T('Когда выполняется заказ?', 'Buyurtma qachon bajariladi?'), T('После проверки оплаты. Каждую оплату проверяет человек, статус виден в «Заказах».', 'To‘lov tekshirilgach. Har bir to‘lovni odam tekshiradi, holat «Buyurtmalar»da ko‘rinadi.')]]],
-      [T('Аккаунт и ID', 'Akkaunt va ID'), [[T('Нужен ли пароль от аккаунта?', 'Akkaunt paroli kerakmi?'), T('Нет, мы его не просим. Нужен только ID игрока.', 'Yo‘q, so‘ramaymiz. Faqat o‘yinchi ID kerak.')],
-        [T('Что, если ID указан неверно?', 'ID noto‘g‘ri kiritilsa-chi?'), T('Донат уйдёт на указанный ID, поэтому проверяйте его перед оплатой. Если ошиблись, сразу напишите в поддержку.', 'Donat ko‘rsatilgan ID ga boradi, shuning uchun to‘lovdan oldin tekshiring. Xato bo‘lsa, darhol yordamga yozing.')]]],
+      [T('Аккаунт и ID', 'Akkaunt va ID'), [[T('Нужен ли пароль от аккаунта?', 'Akkaunt paroli kerakmi?'), T('Нет, мы его не просим. Нужен только ID игрока или логин, указанный у товара.', 'Yo‘q, so‘ramaymiz. Faqat mahsulotda ko‘rsatilgan o‘yinchi ID yoki login kerak.')],
+        [T('Что, если ID указан неверно?', 'ID noto‘g‘ri kiritilsa-chi?'), T('Донат уйдёт на указанный ID, поэтому проверяйте его перед оплатой. Если ошиблись, сразу напишите в поддержку: @asdb210.', 'Donat ko‘rsatilgan ID ga boradi, shuning uchun to‘lovdan oldin tekshiring. Xato bo‘lsa, darhol yordamga yozing: @asdb210.')]]],
       [T('Карты и коды', 'Kartalar va kodlar'), [[T('Почему карта или код может не подойти?', 'Karta yoki kod nega mos kelmasligi mumkin?'), T('Карты и коды работают только в своём регионе. Выбирайте тот, что подходит вашему аккаунту.', 'Karta va kodlar faqat o‘z mintaqasida ishlaydi. Akkauntingizga mosini tanlang.')]]]
     ].map(([title, qa]) => { const g = el('div', 'faq-group'); g.append(el('b', '', title), ...qa.map(([q, ans]) => { const d = el('details', 'faq'); d.append(el('summary', '', q), el('p', '', ans)); return d; })); return g; })],
     [T('Гид по донату · Узбекистан', 'Donat bo‘yicha qo‘llanma · O‘zbekiston'), () => [
@@ -1288,11 +1289,11 @@
     [T('Политика конфиденциальности', 'Maxfiylik siyosati'), () => P(
       T('Мы храним ваш Telegram ID, имя, историю заказов, сохранённые ID игроков и чеки оплаты, чтобы выполнять заказы и проверять платежи.', 'Buyurtmalarni bajarish va to‘lovlarni tekshirish uchun Telegram ID, ism, buyurtmalar tarixi, saqlangan o‘yinchi ID lari va to‘lov cheklarini saqlaymiz.'),
       T('ID игрока передаётся поставщику только для выполнения заказа. Мы не просим пароли и не продаём ваши данные.', 'O‘yinchi ID si faqat buyurtmani bajarish uchun yetkazib beruvchiga uzatiladi. Parol so‘ramaymiz va ma’lumotlaringizni sotmaymiz.'),
-      T('Чтобы удалить данные, напишите в поддержку.', 'Ma’lumotlarni o‘chirish uchun yordamga yozing.'))],
+      T('Чтобы удалить данные, напишите в поддержку: @asdb210.', 'Ma’lumotlarni o‘chirish uchun yordamga yozing: @asdb210.'))],
     [T('Условия использования', 'Foydalanish shartlari'), () => P(
       T('Мы продаём цифровые товары: игровую валюту, подписки и коды. Заказ выполняется после проверки оплаты.', 'Biz raqamli mahsulotlar sotamiz: o‘yin valyutasi, obuna va kodlar. Buyurtma to‘lov tekshirilgach bajariladi.'),
       T('Покупатель отвечает за правильность ID и региона. Выданный цифровой товар обычно возврату не подлежит.', 'Xaridor ID va mintaqaning to‘g‘riligi uchun javobgar. Berilgan raqamli mahsulot odatda qaytarilmaydi.'),
-      T('Если заказ выполнить невозможно, мы вернём деньги. Спорные случаи решает поддержка.', 'Buyurtmani bajarib bo‘lmasa, pulni qaytaramiz. Bahsli holatlarni yordam xizmati hal qiladi.'))]
+      T('Если заказ выполнить невозможно, мы вернём деньги. Спорные случаи решает поддержка: @asdb210.', 'Buyurtmani bajarib bo‘lmasa, pulni qaytaramiz. Bahsli holatlarni yordam xizmati hal qiladi: @asdb210.'))]
   ];
   const info = $('info');
   for (const [title, body] of topics) {
@@ -1308,7 +1309,7 @@
     T('Всё в одном месте: игры, подписки и карты пополнения.', 'Hammasi bir joyda: o‘yinlar, obunalar va to‘ldirish kartalari.'),
     T('Цены в сумах, пароль от аккаунта не нужен.', 'Narxlar so‘mda, akkaunt paroli kerak emas.'),
     T('Бонус 1% с каждой покупки: им можно оплатить до 20% следующего заказа.', 'Har bir xariddan 1% bonus: keyingi buyurtmaning 20% igacha to‘lash mumkin.'),
-    T('Каждую оплату проверяет человек, а поддержка отвечает в чате бота.', 'Har bir to‘lovni odam tekshiradi, yordam xizmati bot chatida javob beradi.')
+    T('Каждую оплату проверяет человек, поддержка в Telegram: @asdb210.', 'Har bir to‘lovni odam tekshiradi, yordam Telegramda: @asdb210.')
   ].map(t => el('p', 'tick', t)));
   info.append(why);
   const support = el('button', 'topic-btn tap', T('Поддержка', 'Yordam'));
@@ -1531,7 +1532,7 @@
   if (WEB) (() => {
     const hide = e => { if (e) e.style.setProperty('display', 'none', 'important'); };
     const all = s => [...document.querySelectorAll(s)];
-    ['.wallet', '.duo', '#navbar', '#codeNote', '#fields', '#saved', '#payBalance', '#payCard', '#gameTopup', '#noteBox', '#view-game label.toggle'].forEach(s => all(s).forEach(hide));
+    ['.wallet', '.duo', '#navbar', '#fields', '#saved', '#payBalance', '#payCard', '#gameTopup', '#noteBox', '#view-game label.toggle'].forEach(s => all(s).forEach(hide));
     for (const id of ['homeReviews', 'gameReviews']) { const e = document.getElementById(id); hide(e); hide(e.previousElementSibling); }
     const steps = all('#view-game .step');
     hide(steps[0]); hide(steps[2]);
